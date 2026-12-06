@@ -616,7 +616,7 @@ const teeFromUrl = (url) => {
   if (!url) return null;
   for (const d of DESIGNS) {
     for (let i = 0; i < 2; i += 1) {
-      const stem = d.images[i].replace(/\.v2\.png$/, '');
+      const stem = d.images[i].replace(/\.v\d+\.png$/, '');
       if (url.includes(stem)) return { sku: d.sku, side: i ? 'back' : 'front' };
     }
   }

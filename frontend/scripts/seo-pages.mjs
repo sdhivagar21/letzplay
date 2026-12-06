@@ -20,10 +20,10 @@ const HERO = new Set(['doom', 'thalapathy', 'virat-18']);
 const SEO = {
   doom: {
     slug: 'doom-oversized-t-shirt',
-    title: 'Doom Oversized T-Shirt | Washed Black Graphic Tee',
+    title: 'Doom Oversized T-Shirt | Bottle Green Graphic Tee',
     h1: 'Doom oversized T-shirt',
-    lede: 'Our flagship tee. A washed-black oversized T-shirt with a large back print of a cloaked, armoured figure walking out of glowing green smoke under gold DOOM lettering, and a small hooded-figure print on the chest.',
-    keys: 'Doom t-shirt, Doom oversized tee, villain graphic t-shirt, washed black oversized t-shirt',
+    lede: 'Our flagship tee. A bottle-green oversized T-shirt with a large back print of a hooded, armoured figure walking through green storm clouds over water, with "HELL ANSWERS TO ME" and big metal DOOM lettering, plus a glowing cyan reactor emblem on the chest.',
+    keys: 'Doom t-shirt, Doom oversized tee, villain graphic t-shirt, green oversized t-shirt, bottle green oversized t-shirt',
   },
   thalapathy: {
     slug: 'thalapathy-vijay-oversized-t-shirt',

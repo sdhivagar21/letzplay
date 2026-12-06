@@ -20,17 +20,17 @@ const design = (sku, name, color, slug, accent, tryOn, price = PRICE, shop = {})
   sizes: SIZES,
   price,                                 // the price paid (defaults to the opening offer)
   mrp: MRP,
-  images: [`/images/rail/${slug}-front.v2.png`, `/images/rail/${slug}-back.v2.png`],
+  images: [`/images/rail/${slug}-front.${shop.v || 'v2'}.png`, `/images/rail/${slug}-back.${shop.v || 'v2'}.png`],
   tryOn,
 });
 
 const tee = (colour) => `Substitute the current top with an oversized ${colour} heavyweight cotton t-shirt with dropped shoulders and a boxy fit`;
 
 export const RAIL_DESIGNS = {
-  doom: design('doom', 'Doom', 'Washed black', 'doom', '#c8102e', {
-    front: `${tee('washed-black')}, a small dark print of a hooded green figure with a metal mask and thin gold "DOOM" lettering on the chest`,
-    back: `${tee('washed-black')}, a large print of a cloaked armoured figure in glowing green smoke under big gold "DOOM" lettering`,
-  }, PRICE, { flagship: true, category: 'Comics', words: 'doom doctor villain marvel green mask hooded flagship' }),
+  doom: design('doom', 'Doom', 'Bottle green', 'doom', '#c8102e', {
+    front: `${tee('bottle-green')}, a glowing cyan circular reactor emblem with a bright triangle in the middle on the chest`,
+    back: `${tee('bottle-green')}, a large print of a hooded armoured figure in green storm clouds over water, "HELL ANSWERS TO ME" and big metal "DOOM" letters`,
+  }, PRICE, { flagship: true, category: 'Comics', v: 'v3', words: 'doom doctor villain marvel green bottle green mask hooded reactor arc glow flagship' }),
   thalapathy: design('thalapathy', 'Thalapathy Vijay', 'Washed black', 'thalapathy', '#c8102e', {
     front: `${tee('washed-black')}, a cream "Thalapathy" brush-script logo with a thin red underline across the chest`,
     back: `${tee('washed-black')}, a large black-and-white portrait print of a smiling man in a suit inside a red brush-stroke circle`,
