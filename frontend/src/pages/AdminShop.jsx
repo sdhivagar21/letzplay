@@ -114,7 +114,7 @@ export default function AdminShop({ adminKey }) {
           {real.map((o) => (
             <li key={o.id} className={`ashop__order is-${o.status}`}>
               <div className="ashop__ohead">
-                <b>{o.id}</b><span className="ashop__status">{STATUS[o.status] || o.status}</span><span className="muted">{when(o.createdAt)}</span>
+                <b>{o.id}</b>{o.test ? <span className="ashop__badge">TEST · no real money</span> : null}<span className="ashop__status">{STATUS[o.status] || o.status}</span><span className="muted">{when(o.createdAt)}</span>
               </div>
               <p><b>{o.name}</b> · <a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`mailto:${o.email}`}>{o.email}</a></p>
               <p className="ashop__addr">{o.address ? [o.address, o.landmark && `near ${o.landmark.replace(/^near\s+/i, '')}`, `${o.city} – ${o.pincode}`, o.state].filter(Boolean).join(', ') : o.location}</p>
@@ -122,7 +122,7 @@ export default function AdminShop({ adminKey }) {
               <ul className="ashop__items">
                 {o.items.map((i, n) => <li key={n}>{i.name} · {i.size} · {rupees(i.price)} · <span className={i.ready ? 'is-fast' : ''}>{i.ready ? 'in stock' : 'made to order'}, {i.delivery}</span></li>)}
               </ul>
-              <p className="ashop__pay">Total <b>{rupees(o.total)}</b> · paid by UPI{o.utr ? <> · UTR <b className="ashop__utr">{o.utr}</b></> : null}</p>
+              <p className="ashop__pay">Total <b>{rupees(o.total)}</b> · {o.payment?.via === 'cashfree' ? 'paid through Cashfree (confirmed automatically)' : 'paid by UPI'}{o.utr ? <> · UTR <b className="ashop__utr">{o.utr}</b></> : null}</p>
               <div className="row-actions">
                 {o.status === 'payment-check' && <button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'paid')}>Payment received · Mark paid</button>}
                 {o.status === 'paid' && <button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'shipped')}>Mark shipped</button>}

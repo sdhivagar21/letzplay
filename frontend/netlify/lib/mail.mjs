@@ -51,9 +51,9 @@ const foot = ['', `Questions? WhatsApp us on ${WA}.`, 'Policies: https://letzpla
 
 const CUSTOMER = {
   placed: (o) => ({
-    subject: `Order ${o.id} received – WTFS`,
+    subject: `${o.test ? '[TEST] ' : ''}Order ${o.id} received – WTFS`,
     lines: [`# Thanks, ${o.name.split(' ')[0]}! We got your order.`, `Order number: ${o.id}`, '', ...itemLines(o), `Total paid: ${rs(o.total)} (free shipping)`, '',
-      'We are checking your UPI payment now. You will get another email once it is confirmed.', '', `Delivering to: ${addr(o)}`, '',
+      o.payment?.via === 'cashfree' ? 'Your payment is confirmed. We are packing your order and will email you when it ships.' : 'We are checking your UPI payment now. You will get another email once it is confirmed.', '', `Delivering to: ${addr(o)}`, '',
       'You can cancel before we ship for a full refund. Once delivered, orders cannot be returned, exchanged or refunded.', ...foot],
   }),
   paid: (o) => ({
@@ -80,8 +80,12 @@ export const emailCustomer = (kind, o) => {
 
 export const emailOwnerOrder = (o) => sendMail({
   to: OWNER(), replyTo: o.email,
-  subject: `NEW ORDER ${o.id} – ${rs(o.total)} – check UPI payment`,
-  lines: [`# New order ${o.id}`, `Total ${rs(o.total)} by UPI (note "WTFS ${o.id}"). Check your UPI app, then mark it Paid on the admin page.`, '',
+  subject: o.payment?.via === 'cashfree'
+    ? `${o.test ? '[TEST – no real money] ' : ''}PAID ORDER ${o.id} – ${rs(o.total)} – Cashfree`
+    : `NEW ORDER ${o.id} – ${rs(o.total)} – check UPI payment`,
+  lines: [`# ${o.test ? 'TEST order' : 'New order'} ${o.id}`,
+    o.payment?.via === 'cashfree' ? `Total ${rs(o.total)}, already paid through Cashfree${o.test ? ' (test mode, no real money)' : ''}. Pack it, then mark it Shipped on the admin page.`
+      : `Total ${rs(o.total)} by UPI (note "WTFS ${o.id}"). Check your UPI app, then mark it Paid on the admin page.`, '',
     ...o.items.map((i) => `• ${i.name} – size ${i.size} – ${rs(i.price)} – ${i.ready ? 'IN STOCK' : 'make to order'} – ${i.delivery}`), '',
     `Name: ${o.name}`, `Phone: ${o.phone}`, `Email: ${o.email}`, `Address: ${addr(o)}`],
 });

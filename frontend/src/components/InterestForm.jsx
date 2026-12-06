@@ -14,6 +14,24 @@ const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Prad
   'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
   'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 
+// Cashfree test mode is only for the owner: open the site with ?cftest=1 (?cftest=0 turns it off).
+if (typeof window !== 'undefined') {
+  const q = new URLSearchParams(window.location.search);
+  if (q.has('cftest')) { try { if (q.get('cftest') === '0') sessionStorage.removeItem('aw-cftest'); else sessionStorage.setItem('aw-cftest', '1'); } catch { /* ignore */ } }
+}
+const wantsTest = () => { try { return sessionStorage.getItem('aw-cftest') === '1'; } catch { return false; } };
+
+// Cashfree's checkout script, loaded only when someone pays through Cashfree.
+let cfScript;
+const loadCashfree = () => (cfScript ||= new Promise((resolve, reject) => {
+  if (window.Cashfree) { resolve(window.Cashfree); return; }
+  const s = document.createElement('script');
+  s.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+  s.onload = () => (window.Cashfree ? resolve(window.Cashfree) : reject(new Error('no Cashfree')));
+  s.onerror = () => { cfScript = null; reject(new Error('Cashfree did not load')); };
+  document.head.appendChild(s);
+}));
+
 // The order being paid for survives a trip to the UPI app and back (or a reload).
 const PENDING = 'aw-pending';
 export const readPending = () => { try { return JSON.parse(sessionStorage.getItem(PENDING) || 'null'); } catch { return null; } };
@@ -82,6 +100,7 @@ export default function InterestForm() {
   const [errors, setErrors] = useState({});
   const [order, setOrder] = useState(() => pending?.order || null);     // saved before paying, so its number goes in the UPI note
   const [step, setStep] = useState(() => (pending?.order ? 'pay' : 'details'));   // details | pay
+  const [gateway, setGateway] = useState(() => pending?.gateway || { name: 'upi' });   // upi (QR) | cashfree
   const [state, setState] = useState('idle');     // idle | sending | done | failed
   const [failMsg, setFailMsg] = useState('');
   const [sent, setSent] = useState(null);
@@ -116,18 +135,21 @@ export default function InterestForm() {
     setState('sending');
     try {
       let saved;
+      let gw = { name: 'upi' };
       if (import.meta.env.DEV) {
         await new Promise((r) => setTimeout(r, 300));
         saved = { id: 'WT-DEV-TEST', items: list.map(({ design, size }) => ({ sku: design.sku, name: design.name, size, price: design.price })), total: cartTotal };
       } else {
         const res = await fetch('/.netlify/functions/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'create', items: list.map((p) => ({ sku: p.design.sku, size: p.size })), ...f }) });
+          body: JSON.stringify({ action: 'create', test: wantsTest(), items: list.map((p) => ({ sku: p.design.sku, size: p.size })), ...f }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { setFailMsg(data.message || 'Something went wrong. Try again.'); setState('failed'); return; }
         saved = data.order;
+        gw = data.gateway || { name: 'upi' };
       }
       setOrder(saved);
-      savePending({ order: saved, f });
+      setGateway(gw);
+      savePending({ order: saved, f, gateway: gw });
       setState('idle');
       track('pay');
       setStep('pay');
@@ -137,6 +159,53 @@ export default function InterestForm() {
       setState('failed');
     }
   };
+
+  const finish = (done, newStock, mailed) => {
+    if (newStock) setStockLocal(newStock);
+    setSent({ name: f.name.trim().split(/\s+/)[0], email: f.email.trim(), mailed, order: done });
+    setState('done');
+    setF(EMPTY); setStep('details'); setOrder(null); setGateway({ name: 'upi' }); savePending(null);
+    clear();
+  };
+
+  const orderCall = async (body) => {
+    const res = await fetch('/.netlify/functions/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'Something went wrong. Try again.');
+    return data;
+  };
+
+  // Cashfree: open its payment screen; it comes back to /?cf_order=<id>.
+  const payCashfree = async () => {
+    if (!order) return;
+    setFailMsg(''); setState('sending');
+    try {
+      const d = await orderCall({ action: 'cf-session', id: order.id });
+      if (d.paid) { finish(d.order, d.stock, d.mailed); return; }
+      const Cashfree = await loadCashfree();
+      await Cashfree({ mode: d.mode === 'production' ? 'production' : 'sandbox' }).checkout({ paymentSessionId: d.session, redirectTarget: '_self' });
+    } catch (err) {
+      setFailMsg(err.message || 'Payment could not start. Try again.'); setState('failed');
+    }
+  };
+
+  // Back from Cashfree: check the payment once.
+  const checked = useRef(false);
+  useEffect(() => {
+    if (checked.current || !order || gateway.name !== 'cashfree') return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('cf_order') !== order.id) return;
+    checked.current = true;
+    q.delete('cf_order');
+    window.history.replaceState(null, '', `${window.location.pathname}${q.toString() ? `?${q}` : ''}${window.location.hash}`);
+    setState('sending');
+    orderCall({ action: 'cf-verify', id: order.id })
+      .then((d) => {
+        if (d.paid) finish(d.order, d.stock, d.mailed);
+        else { setFailMsg('The payment was not completed. You can try again.'); setState('failed'); }
+      })
+      .catch((err) => { setFailMsg(err.message); setState('failed'); });
+  }, [order, gateway]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const placeOrder = async (e) => {
     e.preventDefault();
@@ -165,11 +234,7 @@ export default function InterestForm() {
         newStock = data.stock;
         mailed = Boolean(data.mailed);
       }
-      if (newStock) setStockLocal(newStock);
-      setSent({ name: f.name.trim().split(/\s+/)[0], email: f.email.trim(), mailed, order: done });
-      setState('done');
-      setF(EMPTY); setStep('details'); setOrder(null); savePending(null);
-      clear();
+      finish(done, newStock, mailed);
     } catch {
       setFailMsg('That didn’t go through. Check your connection and try again.');
       setState('failed');
@@ -264,7 +329,17 @@ export default function InterestForm() {
           <p className="pay__steps"><span>1</span> Your details <i /> <b>2</b> Pay</p>
           <p className="pay__amount"><span>Pay</span><b>{rupees(total)}</b></p>
           {order && <p className="pay__order">Order number <b>{order.id}</b> · it’s in the payment note</p>}
-          {UPI.id ? (
+          {gateway.name === 'cashfree' ? (
+            <>
+              {gateway.mode === 'sandbox' && <p className="pay__test">Test mode · no real money</p>}
+              {state === 'failed' && <p className="alert" role="alert">{failMsg}</p>}
+              <button type="button" className="rail-pill rail-pill--solid lead__send" onClick={payCashfree} disabled={state === 'sending'}>
+                {state === 'sending' ? 'Please wait…' : `Pay ${rupees(total)} securely`}
+              </button>
+              <p className="pay__cf">UPI, cards, net banking and wallets, through Cashfree Payments. Your order is confirmed as soon as the payment goes through.</p>
+              <p className="pay__policy">You can cancel before we ship for a full refund. Once delivered, orders can’t be returned, exchanged or refunded. <a href="/policies/" target="_blank" rel="noopener">Policies</a></p>
+            </>
+          ) : UPI.id ? (
             <>
               {isPhone() ? (
                 <a className="rail-pill rail-pill--solid pay__app" href={upiLink(total, payNote)}>Pay {rupees(total)} with GPay / UPI app</a>
@@ -278,13 +353,17 @@ export default function InterestForm() {
           ) : (
             <p className="alert" role="alert">Payment details are being set up. Please check back soon.</p>
           )}
-          <p className="pay__after">After paying in your app, come back here and tap the button below.</p>
-          <p className="pay__policy">You can cancel before we ship for a full refund. Once delivered, orders can’t be returned, exchanged or refunded. <a href="/policies/" target="_blank" rel="noopener">Policies</a></p>
-          {state === 'failed' && <p className="alert" role="alert">{failMsg}</p>}
-          <button type="submit" className="rail-pill rail-pill--solid lead__send" disabled={state === 'sending' || !UPI.id}>
-            {state === 'sending' ? 'Placing order…' : 'I’ve paid · Place order'}
-          </button>
-          <button type="button" className="pay__back" onClick={() => { setStep('details'); setState('idle'); setOrder(null); savePending(null); }}>Back to details</button>
+          {gateway.name !== 'cashfree' && (
+            <>
+              <p className="pay__after">After paying in your app, come back here and tap the button below.</p>
+              <p className="pay__policy">You can cancel before we ship for a full refund. Once delivered, orders can’t be returned, exchanged or refunded. <a href="/policies/" target="_blank" rel="noopener">Policies</a></p>
+              {state === 'failed' && <p className="alert" role="alert">{failMsg}</p>}
+              <button type="submit" className="rail-pill rail-pill--solid lead__send" disabled={state === 'sending' || !UPI.id}>
+                {state === 'sending' ? 'Placing order…' : 'I’ve paid · Place order'}
+              </button>
+            </>
+          )}
+          <button type="button" className="pay__back" onClick={() => { setStep('details'); setState('idle'); setOrder(null); setGateway({ name: 'upi' }); savePending(null); }}>Back to details</button>
         </form>
       )}
     </section>

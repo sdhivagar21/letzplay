@@ -1744,3 +1744,5 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 .ashop__addr { font-size: 14px; color: rgba(255, 255, 255, .8); }
 .ashop__unconf { margin-top: 18px; padding: 12px 14px; border: 1px dashed rgba(138, 141, 147, .5); border-radius: 10px; }
 .ashop__unconf summary { cursor: pointer; font-size: 14px; color: rgba(255, 255, 255, .75); }
+.pay__test { display: inline-block; margin: 0 0 14px; padding: 4px 10px; border-radius: 999px; background: #f5c518; color: #0b0b0c; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.pay__cf { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: rgba(255, 255, 255, .55); }

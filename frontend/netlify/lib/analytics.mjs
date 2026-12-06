@@ -75,12 +75,12 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   }
   const E = (k) => tot.e[k] || 0;
   const daySet = new Set(days);
-  const inRange = orders.filter((o) => daySet.has(dayKey(0, Date.parse(o.createdAt))));
+  const inRange = orders.filter((o) => !o.test && daySet.has(dayKey(0, Date.parse(o.createdAt))));   // Cashfree test orders are left out
   const live = inRange.filter((o) => o.status !== 'cancelled' && o.status !== 'awaiting-payment');
   const unconfirmed = inRange.filter((o) => o.status === 'awaiting-payment').length;
   const paid = live.filter((o) => o.status === 'paid' || o.status === 'shipped');
   const revenue = live.reduce((n, o) => n + o.total, 0);
-  const waiting = orders.filter((o) => o.status === 'payment-check').length;
+  const waiting = orders.filter((o) => !o.test && o.status === 'payment-check').length;
   const sold = {};
   const sizes = {};
   for (const o of live) for (const i of o.items) { sold[i.name] = (sold[i.name] || 0) + 1; sizes[i.size] = (sizes[i.size] || 0) + 1; }

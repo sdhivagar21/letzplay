@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { shop, readStock, BY_SKU, delivery, json } from '../lib/shop.mjs';
 import { sameSite, limit, who, readBody } from '../lib/guard.mjs';
 import { mailReady, emailCustomer, emailOwnerOrder } from '../lib/mail.mjs';
+import { cfFor, cfMode, cfSession, cfIsPaid } from '../lib/cashfree.mjs';
 
 /* Orders, in two steps so a paid order is never lost:
    1. { action: 'create', items: [{ sku, size }], name, phone, email,
@@ -43,7 +44,9 @@ const formCopy = async (o) => {
   const body = new URLSearchParams({
     'form-name': 'preorder-interest', name: o.name, phone: o.phone, email: o.email,
     location: `${o.address}${o.landmark ? `, near ${o.landmark}` : ''}, ${o.city} - ${o.pincode}, ${o.state}`,
-    tees: `Order ${o.id}. ${lines}. Total ${rs(o.total)} by UPI (note "WTFS ${o.id}"). Free shipping. Check the payment in your UPI app, then mark it Paid on the admin page.`,
+    tees: o.payment?.via === 'cashfree'
+      ? `${o.test ? 'TEST ORDER (Cashfree test mode, no real money). ' : ''}Order ${o.id}. ${lines}. Total ${rs(o.total)} PAID through Cashfree. Free shipping. Pack it, then mark it Shipped on the admin page.`
+      : `Order ${o.id}. ${lines}. Total ${rs(o.total)} by UPI (note "WTFS ${o.id}"). Free shipping. Check the payment in your UPI app, then mark it Paid on the admin page.`,
   });
   try {
     const r = await fetch(`${site}/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: AbortSignal.timeout(6000) });
@@ -92,6 +95,20 @@ const takeStock = (order, stock) => {
   order.stockTaken = true;
 };
 
+// Cashfree said it is paid: take stock, mark Paid, tell everyone. Safe to call twice.
+export const confirmPaid = async (s, order) => {
+  if (order.status !== 'awaiting-payment') return { order, stock: await readStock(s), already: true };
+  const stock = await readStock(s);
+  takeStock(order, stock);
+  order.status = 'paid';
+  order.payment = { via: 'cashfree', mode: cfMode(), at: new Date().toISOString() };
+  order.confirmedAt = order.payment.at;
+  await s.setJSON('stock', stock);
+  await s.setJSON(`order/${order.id}`, order);
+  await tellEveryone(order);
+  return { order, stock };
+};
+
 const tellEveryone = async (order) => {
   const jobs = [notifyOwner(order), emailCustomer('placed', order)];
   jobs.push(mailReady() ? emailOwnerOrder(order).then((ok) => ok || formCopy(order)) : formCopy(order));
@@ -111,12 +128,33 @@ export default async (req, context) => {
   const s = shop();
 
   try {
+    if (action === 'cf-session' || action === 'cf-verify') {
+      const id = String(b.id || '');
+      if (!ID_RE.test(id)) return bad('Order not found.');
+      const order = await s.get(`order/${id}`, { type: 'json' });
+      if (!order) return bad('Order not found.');
+      if (!order.gateway || order.gateway.name !== 'cashfree') return bad('This order is paid by UPI QR.');
+      if (action === 'cf-session') {
+        if (order.status !== 'awaiting-payment') return json({ paid: true, order });
+        const site = process.env.URL || new URL(req.url).origin;
+        const r = await cfSession(order, site);
+        if (r.paid) { const done = await confirmPaid(s, order); return json({ paid: true, ...done, mailed: mailReady() }); }
+        if (r.error) return json({ message: 'Payment could not start. Try again in a minute.' }, 502);
+        return json({ session: r.session, mode: cfMode() });
+      }
+      if (order.status !== 'awaiting-payment') return json({ paid: true, order, stock: await readStock(s), mailed: mailReady() });
+      if (!(await cfIsPaid(order))) return json({ paid: false });
+      const done = await confirmPaid(s, order);
+      return json({ paid: true, ...done, mailed: mailReady() });
+    }
+
     if (action === 'confirm') {
       const id = String(b.id || '');
       if (!ID_RE.test(id)) return bad('Order not found.');
       const order = await s.get(`order/${id}`, { type: 'json' });
       if (!order) return bad('Order not found.');
       if (order.status !== 'awaiting-payment') return json({ order, stock: await readStock(s) });   // already confirmed
+      if (order.gateway?.name === 'cashfree') return bad('Finish the payment on the payment screen.');
       const stock = await readStock(s);
       takeStock(order, stock);
       order.status = 'payment-check';
@@ -140,7 +178,9 @@ export default async (req, context) => {
     const order = {
       id: newId(), createdAt: new Date().toISOString(), status: 'awaiting-payment', ...details,
       items: lines, total: lines.reduce((n, l) => n + l.price, 0), shipping: 0, stockTaken: false,
+      gateway: cfFor(b.test) ? { name: 'cashfree', mode: cfMode() } : { name: 'upi' },
     };
+    if (order.gateway.mode === 'sandbox') order.test = true;   // Cashfree test payment: no real money
     if (action === 'legacy') {           // an older page that still pays first: confirm at once
       takeStock(order, stock); order.status = 'payment-check';
       await s.setJSON('stock', stock);
@@ -149,7 +189,7 @@ export default async (req, context) => {
       return json({ order, stock });
     }
     await s.setJSON(`order/${order.id}`, order);
-    return json({ order });
+    return json({ order, gateway: order.gateway });
   } catch (err) {
     console.error('order_failed', err?.message);
     return json({ message: 'The order could not be saved. Try again in a minute.' }, 500);
