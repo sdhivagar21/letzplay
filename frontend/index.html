@@ -24,6 +24,9 @@
     <div id="root"></div>
     <!-- Static copy of the pre-order form so Netlify Forms can find its fields at deploy time.
          The real form is rendered by React (src/components/InterestForm.jsx). -->
+    <form name="site-report" data-netlify="true" hidden>
+      <input type="text" name="period" /><textarea name="report"></textarea>
+    </form>
     <form name="preorder-interest" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="tel" name="phone" />

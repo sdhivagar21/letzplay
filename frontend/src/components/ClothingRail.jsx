@@ -4,6 +4,7 @@ import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { RAIL_ITEMS, rupees } from '../data/railProducts.js';
 import { DeliveryNote, useInHand } from './Delivery.jsx';
+import { track, trackOnce } from '../track.js';
 
 const STRIP = ['New drops weekly', 'Oversized fit', 'Free shipping'];
 const SCROLL_QUERY = '(hover: none), (max-width: 820px)';
@@ -195,7 +196,7 @@ function RailDetail({ items, index, setIndex, railRect, reduced, onClosed }) {
             <div className="rdv__size-row">
               {item.sizes.map((s) => (
                 <button key={s} type="button" className={`rdv__size ${s === size ? 'is-active' : ''} ${has(item.product.sku, s) ? 'has-stock' : ''}`} aria-pressed={s === size}
-                        onClick={() => { setSize(s); setNeedSize(false); }}>{s}</button>
+                        onClick={() => { track('size', { s: item.product.sku }); setSize(s); setNeedSize(false); }}>{s}</button>
               ))}
             </div>
             {needSize && !size && <p className="rdv__error" role="alert">Choose a size to continue.</p>}
@@ -397,7 +398,7 @@ export default function ClothingRail({ items = RAIL_ITEMS }) {
   const detailRef = useRef(null);
   const showDetail = (i) => { detailRef.current = i; setDetail(i); };
 
-  const open = (i) => { setActive(i); showDetail(i); };
+  const open = (i) => { const sku = RAIL_ITEMS[i]?.product.sku; if (sku) trackOnce('view', { s: sku }); setActive(i); showDetail(i); };
   const onPick = (i) => {
     if (scrollMode && i !== active) { centreOn(i, true); return; }
     open(i);

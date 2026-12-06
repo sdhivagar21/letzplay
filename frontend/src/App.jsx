@@ -4,6 +4,7 @@ import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
 import { PicksProvider } from './context/PicksContext.jsx';
+import { trackOnce } from './track.js';
 
 // Start every page at the top.
 const ScrollToTop = () => {
@@ -17,6 +18,7 @@ const ScrollToTop = () => {
 const CountVisit = () => {
   useEffect(() => {
     if (import.meta.env.DEV || window.location.pathname.startsWith('/admin')) return;
+    trackOnce('session');
     const day = new Date().toISOString().slice(0, 10);
     try {
       if (localStorage.getItem('lp-visit') === day) return;

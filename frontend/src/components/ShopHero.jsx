@@ -4,6 +4,7 @@ import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { HERO_DESIGNS, PRICE, MRP, rupees } from '../data/railProducts.js';
 import { hasContact } from '../data/site.js';
 import { DeliveryNote, useInHand } from './Delivery.jsx';
+import { track, trackOnce } from '../track.js';
 
 // Discount shown on each card, from that tee's own price (599 -> 20%, 666 -> 11%).
 const offFor = (d) => Math.round((1 - d.price / d.mrp) * 100);
@@ -145,7 +146,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
   useEffect(() => { if (inCart) setSize(inCart); }, [inCart]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const choose = (s) => { setSize(s); setNeedSize(false); setAdded(false); };
+  const choose = (s) => { track('size', { s: design.sku }); setSize(s); setNeedSize(false); setAdded(false); };
   const put = () => {
     if (!size) { setNeedSize(true); return false; }
     pick(design.sku, size);
@@ -157,7 +158,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setAdded(false), 1800);
   };
-  const buyNow = () => { if (put()) goTo('preorder'); };
+  const buyNow = () => { track('buy', { s: design.sku }); if (put()) goTo('preorder'); };
 
   const label = added ? 'Added' : inCart && inCart === size ? 'In cart' : 'Add to cart';
 
@@ -168,7 +169,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
           ? <span className="pcard__badge pcard__badge--flag">Flagship</span>
           : <span className="pcard__badge">Free shipping</span>}
         {/* tap the tee to flip it over: back print first, then the front */}
-        <button type="button" className={`pcard__flip ${front ? '' : 'is-back'}`} onClick={() => setFront((v) => !v)}
+        <button type="button" className={`pcard__flip ${front ? '' : 'is-back'}`} onClick={() => { trackOnce('view', { s: design.sku }); setFront((v) => !v); }}
                 aria-label={`${design.name} oversized tee, showing the ${front ? 'front' : 'back'}. Tap to see the ${front ? 'back' : 'front'}`}>
           {[0, 1].map((i) => (
             <img key={i} className={`pcard__img pcard__img--${i ? 'back' : 'front'}`}
@@ -179,7 +180,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
           ))}
         </button>
         <div className="pcard__views" role="group" aria-label={`${design.name}: show`}>
-          <button type="button" className={front ? 'is-on' : ''} aria-pressed={front} onClick={() => setFront(true)}>Front</button>
+          <button type="button" className={front ? 'is-on' : ''} aria-pressed={front} onClick={() => { trackOnce('view', { s: design.sku }); setFront(true); }}>Front</button>
           <button type="button" className={front ? '' : 'is-on'} aria-pressed={!front} onClick={() => setFront(false)}>Back</button>
         </div>
       </div>

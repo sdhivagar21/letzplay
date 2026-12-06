@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import InterestForm from './InterestForm.jsx';
 import { closeCheckout } from '../context/PicksContext.jsx';
+import { track } from '../track.js';
 
 /* The checkout slides in as a panel when a visitor taps Buy now, the
    cart icon or Checkout, so it never sits empty on the page. Esc, the
@@ -13,7 +14,7 @@ export default function Checkout() {
   const backTo = useRef(null);
 
   useEffect(() => {
-    const onOpen = () => { backTo.current = document.activeElement; setOpen(true); };
+    const onOpen = () => { track('checkout'); backTo.current = document.activeElement; setOpen(true); };
     const onClose = () => setShown(false);
     window.addEventListener('aw-checkout-open', onOpen);
     window.addEventListener('aw-checkout-close', onClose);

@@ -10,6 +10,7 @@ import { imgSrc, imgSmall, imgFallback, teeSrcSet } from '../img.js';
 import { isLite } from '../perf.js';
 import { DESIGNS, rupees } from '../data/railProducts.js';
 import { DeliveryNote, useInHand } from '../components/Delivery.jsx';
+import { track, trackOnce, watchSections } from '../track.js';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const SHOW_SIZES = '(max-width: 860px) 84vw, 500px';
@@ -80,7 +81,7 @@ function Showcase({ design, index, total, onTry, dragTees }) {
         <div className="show__enter">
           <div className="show__float">
             <div className="show__tilt">
-              <button type="button" className={`show__card ${front ? 'is-front' : ''}`} onClick={() => setFront((v) => !v)}
+              <button type="button" className={`show__card ${front ? 'is-front' : ''}`} onClick={() => { trackOnce('view', { s: design.sku }); setFront((v) => !v); }}
                       aria-label={`${design.name}: showing the ${front ? 'front' : 'back'}. Flip to see the ${front ? 'back' : 'front'}`}>
                 <img className="show__face show__face--back" src={imgSrc(design.images[1])} srcSet={teeSrcSet(design.images[1])} sizes={SHOW_SIZES} onError={imgFallback(design.images[1])} alt=""
                      loading="lazy" decoding="async" width="760" height="950" draggable={dragTees ? 'true' : 'false'} data-tee={design.sku} data-side="back" />
@@ -90,7 +91,7 @@ function Showcase({ design, index, total, onTry, dragTees }) {
             </div>
           </div>
         </div>
-        <button type="button" className="show__flip" onClick={() => setFront((v) => !v)} aria-hidden="true" tabIndex={-1}>
+        <button type="button" className="show__flip" onClick={() => { trackOnce('view', { s: design.sku }); setFront((v) => !v); }} aria-hidden="true" tabIndex={-1}>
           <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 12a8 8 0 0 1 13.7-5.700L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.700L4 15.500M4 20v-4.500h4.500" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           {front ? 'Front' : 'Back'}
         </button>
@@ -1050,7 +1051,8 @@ export default function Home() {
     setLiveAsk((a) => ({ sku, n: (a?.n || 0) + 1 }));
   }, []);
   const openPreview = useCallback((sku) => { setTryOn(sku); goTo('try-on'); }, []);
-  const openTryOn = useCallback((sku) => (liveOn ? openLive(sku) : openPreview(sku)), [liveOn, openLive, openPreview]);
+  const openTryOn = useCallback((sku) => { track('tryon'); return liveOn ? openLive(sku) : openPreview(sku); }, [liveOn, openLive, openPreview]);
+  useEffect(() => watchSections(['shop', 'reels', 'rail', 'designs', 'shop-all', 'try-on', 'contact']), []);
   const closeLive = useCallback(() => setLiveAsk(null), []);
   const liveToPreview = useCallback((sku) => { setLiveAsk(null); openPreview(sku); }, [openPreview]);
   return (

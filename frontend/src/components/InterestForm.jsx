@@ -6,6 +6,7 @@ import { imgFallback, imgSmall } from '../img.js';
 import { FORM_NAME, UPI } from '../data/site.js';
 import { rupees, HERO_DESIGNS } from '../data/railProducts.js';
 import { deliveryFor, inHand, READY, MADE } from '../data/stock.js';
+import { track } from '../track.js';
 
 const EMPTY = { name: '', phone: '', email: '', location: '' };
 
@@ -90,6 +91,7 @@ export default function InterestForm() {
       else formRef.current?.querySelector(`[name="${first}"]`)?.focus();
       return;
     }
+    track('pay');
     setStep('pay');
     setTimeout(() => formRef.current?.closest('.ckout__panel')?.scrollTo({ top: 0, behavior: 'smooth' }), 30);
   };

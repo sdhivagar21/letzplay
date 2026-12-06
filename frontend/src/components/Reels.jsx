@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { RAIL_DESIGNS, rupees } from '../data/railProducts.js';
 import { DeliveryNote, useInHand } from './Delivery.jsx';
+import { track, trackOnce } from '../track.js';
 
 /* ------------------------------------------------------------------
    The drop film: the five launch videos play one after another as
@@ -152,6 +153,7 @@ export default function Reels() {
     else { setUserPaused(true); v.pause(); blurRef.current?.pause(); }
   };
   const toggleSound = () => {
+    if (muted) track('sound');
     const m = !muted;
     vids.current.forEach((v) => { if (v) v.muted = m; });
     setMuted(m);
@@ -163,7 +165,7 @@ export default function Reels() {
   const inCart = picks[sku];
   const put = () => { if (!size) { setNeedSize(true); return false; } pick(sku, size); return true; };
   const addToCart = () => { if (!put()) return; setAdded(true); clearTimeout(addTimer.current); addTimer.current = setTimeout(() => setAdded(false), 1800); };
-  const buyNow = () => { if (put()) goTo('preorder'); };
+  const buyNow = () => { track('buy', { s: sku }); if (put()) goTo('preorder'); };
 
   return (
     <section className={`film ${shop ? 'is-shop' : ''}`} id="reels" ref={sectionRef} aria-label="The drop film">
@@ -187,13 +189,13 @@ export default function Reels() {
         <h2 className="film__name">{c.design.name}</h2>
         <p className="film__line">{c.line}</p>
         <p className="film__price"><b>{rupees(c.design.price)}</b> <s><span className="sr-only">Original price </span>{rupees(c.design.mrp)}</s> <i>Free shipping</i></p>
-        <button type="button" className="film__shopbtn" onClick={() => setShop((v) => !v)} aria-expanded={shop}>{shop ? 'Close' : 'Shop this tee'}</button>
+        <button type="button" className="film__shopbtn" onClick={() => { if (!shop) trackOnce('view', { s: sku }); setShop((v) => !v); }} aria-expanded={shop}>{shop ? 'Close' : 'Shop this tee'}</button>
         {shop && (
           <div className="film__shop">
             <div className={`film__sizes ${needSize ? 'is-missing' : ''}`} role="group" aria-label={`Size for ${c.design.name}`}>
               {c.design.sizes.map((s) => (
                 <button key={s} type="button" className={`${s === size ? 'is-active' : ''} ${has(c.design.sku, s) ? 'has-stock' : ''}`} aria-pressed={s === size}
-                        onClick={() => { setSize(s); setNeedSize(false); setAdded(false); }}>{s}</button>
+                        onClick={() => { track('size', { s: sku }); setSize(s); setNeedSize(false); setAdded(false); }}>{s}</button>
               ))}
             </div>
             {needSize && <p className="film__error" role="alert">Select a size first.</p>}

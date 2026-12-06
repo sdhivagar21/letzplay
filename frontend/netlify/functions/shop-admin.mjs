@@ -1,4 +1,5 @@
 import { shop, readStock, cleanStock, isAdmin, json } from '../lib/shop.mjs';
+import { sendReport } from '../lib/analytics.mjs';
 
 /* Admin only (x-admin-key header = ADMIN_KEY).
    GET                                   -> { stock, orders }
@@ -50,6 +51,11 @@ export default async (req) => {
       order.updatedAt = new Date().toISOString();
       await s.setJSON(key, order);
       return json({ order, stock });
+    }
+    if (b.action === 'report') {
+      // send the report now (a test copy; the 3-day schedule is not moved)
+      const r = await sendReport({ force: true });
+      return json({ sent: r.sent, message: r.sent ? 'Report sent to your email.' : `Not sent: ${r.why}`, report: r.report });
     }
     return json({ message: 'Unknown action' }, 400);
   } catch (err) {

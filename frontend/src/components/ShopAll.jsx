@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { HeroCard } from './ShopHero.jsx';
 import { DESIGNS, CATEGORIES } from '../data/railProducts.js';
+import { track } from '../track.js';
 
 /* Shop all: every design, always in the site order (Doom, Thalapathy
    Vijay, Virat Kohli, then the rest), with a search box and category
@@ -24,6 +25,14 @@ export default function ShopAll() {
 
   const reset = () => { setQ(''); setCat('All'); };
 
+  // count a search once the visitor stops typing
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) return undefined;
+    const t = setTimeout(() => track('search', { q: term }), 1200);
+    return () => clearTimeout(t);
+  }, [q]);
+
   return (
     <section className="sall" id="shop-all" aria-labelledby="sall-title">
       <div className="sall__head">
@@ -41,7 +50,7 @@ export default function ShopAll() {
         </label>
         <div className="sall__cats" role="group" aria-label="Filter by category">
           {['All', ...CATEGORIES].map((c) => (
-            <button key={c} type="button" className={c === cat ? 'is-on' : ''} aria-pressed={c === cat} onClick={() => setCat(c)}>{c}</button>
+            <button key={c} type="button" className={c === cat ? 'is-on' : ''} aria-pressed={c === cat} onClick={() => { if (c !== 'All') track('filter'); setCat(c); }}>{c}</button>
           ))}
         </div>
       </div>

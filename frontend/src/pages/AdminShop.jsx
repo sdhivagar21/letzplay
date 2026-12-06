@@ -58,6 +58,12 @@ export default function AdminShop({ adminKey }) {
     } catch (e) { setMsg(e.message); } finally { setBusy(''); }
   };
 
+  const sendReport = async () => {
+    setBusy('report'); setMsg('');
+    try { const d = await call('POST', { action: 'report' }); setMsg(d.message); }
+    catch (e) { setMsg(e.message); } finally { setBusy(''); }
+  };
+
   const dirty = stock && JSON.stringify(draft) !== JSON.stringify(stock);
   const waiting = orders.filter((o) => o.status === 'payment-check').length;
 
@@ -114,6 +120,10 @@ export default function AdminShop({ adminKey }) {
         </ul>
       ) : stock ? <p className="muted">No orders yet.</p> : null}
       <div className="row-actions"><button type="button" className="btn btn--line" onClick={load} disabled={busy === 'load'}>{busy === 'load' ? 'Loading…' : 'Refresh orders'}</button></div>
+
+      <h2 className="h-display h-2 admin__sub">Site report</h2>
+      <p className="tiny muted">A report of visits, sections reached, buying steps, sales and stock is emailed to you every 3 days at 9 AM. This button sends one now (last 3 days) without changing the schedule.</p>
+      <div className="row-actions"><button type="button" className="btn btn--line" onClick={sendReport} disabled={busy === 'report'}>{busy === 'report' ? 'Sending…' : 'Send report now'}</button></div>
     </div>
   );
 }

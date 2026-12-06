@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DESIGNS } from '../data/railProducts.js';
+import { track } from '../track.js';
 
 // The visitor's picks: one size per design, e.g. { doom: 'L', 'virat-18': 'M' }.
 // Kept for the browser tab so a refresh does not lose them.
@@ -23,7 +24,7 @@ export function PicksProvider({ children }) {
     try { sessionStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode: picks last until refresh */ }
   }, [picks]);
 
-  const pick = useCallback((sku, size) => setPicks((p) => ({ ...p, [sku]: size })), []);
+  const pick = useCallback((sku, size) => { track('add', { s: sku }); setPicks((p) => ({ ...p, [sku]: size })); }, []);
   const unpick = useCallback((sku) => setPicks((p) => { const n = { ...p }; delete n[sku]; return n; }), []);
   const clear = useCallback(() => setPicks({}), []);
 

@@ -19,13 +19,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="/assets/index-DJtuNFIO.js"></script>
+    <script type="module" crossorigin src="/assets/index-DMh-embn.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-8qmW6FXk.css">
   </head>
   <body>
     <div id="root"></div>
     <!-- Static copy of the pre-order form so Netlify Forms can find its fields at deploy time.
          The real form is rendered by React (src/components/InterestForm.jsx). -->
+    <form name="site-report" data-netlify="true" hidden>
+      <input type="text" name="period" /><textarea name="report"></textarea>
+    </form>
     <form name="preorder-interest" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="tel" name="phone" />
