@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { DESIGNS, rupees } from '../src/data/railProducts.js';
 import { READY, MADE, START_STOCK } from '../src/data/stock.js';
 
-const SITE = (process.env.SITE_URL || 'https://letzplay2.netlify.app').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://wtfs.in').replace(/\/$/, '');
 const OUT = new URL('../dist/', import.meta.url);
 const TODAY = new Date().toISOString().slice(0, 10);
 const HERO = new Set(['doom', 'thalapathy', 'virat-18']);
