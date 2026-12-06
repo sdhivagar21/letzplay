@@ -166,12 +166,11 @@ export default function InterestForm() {
         {count ? (
           <ul className="lead__list">
             {list.map(({ design, size }) => {
-              const ready = inHand(stock, design.sku, size);
               return (
                 <li key={design.sku}>
                   <img src={imgSmall(design.images[1])} onError={imgFallback(design.images[1])} alt="" width="64" height="64" loading="lazy" decoding="async" />
                   <span className="lead__item"><b>{design.name}</b><span>Size {size}</span>
-                    <em className={`lead__eta ${ready ? 'is-fast' : ''}`}>{ready ? 'In stock · ' : ''}Delivery in {deliveryFor(stock, design.sku, size)}</em></span>
+                    <em className="lead__eta">Delivery in {deliveryFor(stock, design.sku, size)}</em></span>
                   <span className="lead__each">{rupees(design.price)}</span>
                   {step === 'details' && <button type="button" className="lead__remove" onClick={() => unpick(design.sku)} aria-label={`Remove ${design.name}`}>Remove</button>}
                 </li>

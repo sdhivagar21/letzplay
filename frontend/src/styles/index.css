@@ -1357,19 +1357,13 @@ body { background: var(--jet); }
 /* =========================================================
    STOCK, DELIVERY AND UPI CHECKOUT
    ========================================================= */
-.dnote { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .7); }
-.dnote i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: rgba(255, 255, 255, .45); }
-.dnote--fast { color: #7ddc9a; }
-.dnote--fast i { background: #3ccf6e; box-shadow: 0 0 0 3px rgba(60, 207, 110, .18); }
+.dnote { margin-top: 10px; font-size: 12px; font-weight: 400; letter-spacing: .01em; color: rgba(255, 255, 255, .48); }
 .dnote--show { margin-top: 14px; }
 @media (max-width: 860px) { .dnote--show { justify-content: center; } }
 /* a small green dot on sizes that are in hand */
 .pcard__size, .rdv__size, .show__size, .film__sizes button { position: relative; }
-.pcard__size.has-stock::after, .rdv__size.has-stock::after, .show__size.has-stock::after, .film__sizes button.has-stock::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #3ccf6e; }
-.rdv__size.has-stock::after, .show__size.has-stock::after { top: 7px; right: 7px; }
 
-.lead__eta { display: block; margin-top: 2px; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: none; color: rgba(255, 255, 255, .6); }
-.lead__eta.is-fast { color: #7ddc9a; }
+.lead__eta { display: block; margin-top: 2px; font-style: normal; font-size: 11px; font-weight: 400; letter-spacing: .04em; text-transform: none; color: rgba(255, 255, 255, .6); }
 .pay__steps { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
 .pay__steps b, .pay__steps span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; letter-spacing: 0; }
 .pay__steps b { background: var(--cherry); color: #ffffff; }
