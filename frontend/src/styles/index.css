@@ -1599,3 +1599,48 @@ body { background: var(--jet); }
 .tryon__stage:has(.tryon__live) .tryon__poster { padding: 6% 18% 52%; }
 /* tees on the page can be dragged onto the live try-on panel (only while it is switched on) */
 img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
+
+/* =========================================================
+   PHONES: thumb-friendly pass
+   ========================================================= */
+.shero__dots { display: none; }
+@media (max-width: 900px) {
+  /* the three top cards become a swipeable row; the next card peeks in */
+  .shero__grid { display: flex; max-width: none; gap: 12px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .shero__grid::-webkit-scrollbar { display: none; }
+  .shero__grid > .pcard { flex: 0 0 min(84%, 420px); scroll-snap-align: start; }
+  .shero__dots { display: flex; justify-content: center; gap: 4px; margin-top: 14px; }
+  .shero__dots button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; border: 0; background: none; }
+  .shero__dots span { display: block; width: 8px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .3); font-size: 0; transition: width .3s ease, background-color .3s ease; }
+  .shero__dots .is-on span { width: 26px; background: var(--cherry); }
+}
+@media (max-width: 720px) {
+  /* nothing tappable smaller than a thumb */
+  .shead__nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .shead__logo { min-height: 44px; }
+  .pcard__views button { min-height: 40px; padding: 0 14px; }
+  .pcard__size, .rdv__size, .film__sizes button { min-height: 46px; }
+  .show__size { width: 54px; height: 54px; }
+  .film__ch { padding: 18px 0 14px; }
+  .show__flip, .reels__watch { min-height: 44px; }
+  .lead__remove, .pay__back, .rdv__link, .show__state button { min-height: 44px; }
+  /* labels readable in sunlight */
+  .pcard__badge, .pcard__off, .pcard__views button, .film__kicker, .film__count, .film__line, .film__chname,
+  .show__prompt, .show__index, .show__state, .rail__caption, .dnote, .lead__eta, .pay__steps,
+  .lead__field span, .lead__total span, .reels__kicker, .announce { font-size: 12px; }
+  .dnote { font-size: 12.5px; line-height: 1.4; }
+  .announce { letter-spacing: .14em; }
+  /* shorter long sections */
+  .show { padding-bottom: 40px; }
+  .show__stage { padding: 18px 0 30px; }
+  .drop__band { padding-top: 28px; }
+}
+@media (max-width: 380px) {
+  .shead__nav { gap: 8px; }
+  .shead__nav a { letter-spacing: .1em; font-size: 10.5px; }
+  .announce { font-size: 11px; letter-spacing: .08em; gap: 8px; }
+}
+@media (max-width: 720px) {
+  .film__ch { padding: 22px 0 20px; }
+  .show__try, .tryon__kicker, .tryon__link, .tryon__label { font-size: 12px; }
+}

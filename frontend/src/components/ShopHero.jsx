@@ -188,15 +188,47 @@ function HeroCard({ design, index }) {
 }
 
 // The top of the home page: headline and the three designs on sale.
+// On phones the three cards sit in a swipeable row (the next one peeks in)
+// with dots underneath; on wider screens they stand side by side.
 export default function ShopHero() {
+  const gridRef = useRef(null);
+  const frame = useRef(0);
+  const [at, setAt] = useState(0);
+
+  const onScroll = () => {
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const g = gridRef.current;
+      const first = g?.children[0];
+      if (!g || !first) return;
+      const step = (g.children[1]?.offsetLeft ?? first.offsetLeft + first.offsetWidth) - first.offsetLeft;
+      setAt(Math.max(0, Math.min(HERO_DESIGNS.length - 1, Math.round(g.scrollLeft / (step || 1)))));
+    });
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  const show = (i) => {
+    const g = gridRef.current;
+    const card = g?.children[i];
+    if (!g || !card) return;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    g.scrollTo({ left: card.offsetLeft - g.children[0].offsetLeft, behavior: calm ? 'auto' : 'smooth' });
+  };
+
   return (
     <section className="shero" id="shop" aria-labelledby="shero-title">
       <div className="shero__head">
         <h1 className="shero__title" id="shero-title">Not made to <span>blend in.</span></h1>
         <p className="shero__lede">Original designs. Oversized comfort. Wear your identity.</p>
       </div>
-      <div className="shero__grid">
+      <div className="shero__grid" ref={gridRef} onScroll={onScroll}>
         {HERO_DESIGNS.map((d, i) => <HeroCard key={d.sku} design={d} index={i} />)}
+      </div>
+      <div className="shero__dots" role="group" aria-label="Choose a tee">
+        {HERO_DESIGNS.map((d, i) => (
+          <button key={d.sku} type="button" className={i === at ? 'is-on' : ''} aria-current={i === at || undefined}
+                  aria-label={`Show ${d.name}`} onClick={() => show(i)}><span>{d.name}</span></button>
+        ))}
       </div>
     </section>
   );

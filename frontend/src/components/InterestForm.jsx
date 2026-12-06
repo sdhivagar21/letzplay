@@ -96,13 +96,7 @@ export default function InterestForm() {
         if (!res.ok) { setFailMsg(data.message || 'The order could not be placed. Try again.'); setState('failed'); return; }
         order = data.order;
         newStock = data.stock;
-        // Email copy for the shop owner (the order is already saved).
-        const lines = order.items.map((i) => `${i.name} (size ${i.size}, ${rupees(i.price)}, ${i.ready ? 'in stock' : 'made to order'}, delivery ${i.delivery})`).join('; ');
-        const body = new URLSearchParams({
-          'form-name': FORM_NAME, name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), location: f.location.trim(),
-          tees: `Order ${order.id}. ${lines}. Total ${rupees(order.total)} paid by UPI to ${UPI.id}. Free shipping. Check the payment in your UPI app, then mark it Paid on the admin page.`,
-        });
-        fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() }).catch(() => {});
+        // The server emails the owner a copy of the order.
       }
       if (newStock) setStockLocal(newStock);
       setSent({ name: f.name.trim().split(/\s+/)[0], order });

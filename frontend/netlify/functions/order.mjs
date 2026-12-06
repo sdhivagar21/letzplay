@@ -31,6 +31,26 @@ const notifyOwner = async (o) => {
   } catch (err) { console.error('whatsapp_notify_failed', err?.message); }
 };
 
+// Email copy for the owner, sent from the server through the site's
+// Netlify form (its email notification goes to the owner). Never fails the order.
+const emailOwner = async (o) => {
+  const site = process.env.URL;
+  if (!site) return;
+  const lines = o.items.map((i) => `${i.name} (size ${i.size}, ${rs(i.price)}, ${i.ready ? 'in stock' : 'made to order'}, delivery ${i.delivery})`).join('; ');
+  const body = new URLSearchParams({
+    'form-name': 'preorder-interest',
+    name: o.name, phone: o.phone, email: o.email, location: o.location,
+    tees: `Order ${o.id}. ${lines}. Total ${rs(o.total)} by UPI. Free shipping. Check the payment in your UPI app, then mark it Paid on the admin page.`,
+  });
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6000);
+    const r = await fetch(`${site}/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString(), signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) console.error('email_copy_status', r.status);
+  } catch (err) { console.error('email_copy_failed', err?.message); }
+};
+
 export default async (req) => {
   if (req.method !== 'POST') return json({ message: 'Method not allowed' }, 405);
   let b;
@@ -73,7 +93,7 @@ export default async (req) => {
 
     await s.setJSON('stock', stock);
     await s.setJSON(`order/${id}`, order);
-    await notifyOwner(order);
+    await Promise.all([emailOwner(order), notifyOwner(order)]);
     return json({ order, stock });
   } catch (err) {
     console.error('order_failed', err?.message);
