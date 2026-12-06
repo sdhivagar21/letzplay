@@ -124,10 +124,10 @@ export default function InterestForm() {
       setOrder(saved);
       setMode(gw.mode);
       savePending({ order: saved, f, gateway: gw });
-      setState('idle');
       track('pay');
       setStep('pay');
-      setTimeout(() => formRef.current?.closest('.ckout__panel')?.scrollTo({ top: 0, behavior: 'smooth' }), 30);
+      // Straight on to Cashfree's payment page; the pay step stays behind as a retry screen.
+      if (import.meta.env.DEV) setState('idle'); else payCashfree(saved);
     } catch {
       setFailMsg('That didn’t go through. Check your connection and try again.');
       setState('failed');
@@ -150,11 +150,11 @@ export default function InterestForm() {
   };
 
   // Cashfree: open its payment screen; it comes back to /?cf_order=<id>.
-  const payCashfree = async () => {
-    if (!order) return;
+  const payCashfree = async (o = order) => {
+    if (!o?.id) return;
     setFailMsg(''); setState('sending');
     try {
-      const d = await orderCall({ action: 'cf-session', id: order.id });
+      const d = await orderCall({ action: 'cf-session', id: o.id });
       if (d.paid) { finish(d.order, d.stock, d.mailed); return; }
       const Cashfree = await loadCashfree();
       await Cashfree({ mode: d.mode === 'production' ? 'production' : 'sandbox' }).checkout({ paymentSessionId: d.session, redirectTarget: '_self' });
@@ -272,7 +272,7 @@ export default function InterestForm() {
           {mode === 'sandbox' && <p className="pay__test">Test mode · no real money</p>}
           {state === 'failed' && <p className="alert" role="alert">{failMsg}</p>}
           <button type="submit" className="rail-pill rail-pill--solid lead__send" disabled={state === 'sending'}>
-            {state === 'sending' ? 'Please wait…' : `Pay ${rupees(total)} securely`}
+            {state === 'sending' ? 'Opening secure payment…' : `Pay ${rupees(total)} securely`}
           </button>
           <p className="pay__cf">UPI, cards, net banking and wallets, through Cashfree Payments. Your order is confirmed as soon as the payment goes through.</p>
           <p className="pay__policy">You can cancel before we ship for a full refund. Once delivered, orders can’t be returned, exchanged or refunded. <a href="/policies/" target="_blank" rel="noopener">Policies</a></p>
