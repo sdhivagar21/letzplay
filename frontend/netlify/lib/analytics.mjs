@@ -141,7 +141,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
 };
 
 /* Builds the report for the last 3 full days and emails it to the owner
-   through the site's order form (its email notification goes to the owner). */
+   through the site's "site-report" form (the site's form email alert). */
 export const sendReport = async ({ force = false } = {}) => {
   const site = process.env.URL;
   if (!site) return { sent: false, why: 'no URL' };
@@ -159,15 +159,9 @@ export const sendReport = async ({ force = false } = {}) => {
   const stock = await shopStore.get('stock', { type: 'json' });
   const visits = await gs({ name: 'stats', consistency: 'strong' }).get('visits', { type: 'json' });
   const report = await buildReport({ days, orders, stock, visits });
-  // Sent through the order form: its email notification is the one that
-  // reaches the owner. The subject shows the "name" field.
+  // Own form "site-report"; the site's email alert sends it to the owner.
   const nice = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const body = new URLSearchParams({
-    'form-name': 'preorder-interest',
-    name: `SITE REPORT ${nice(days[0])} to ${nice(days[2])}`,
-    phone: '-', email: '-', location: '-',
-    tees: report,
-  });
+  const body = new URLSearchParams({ 'form-name': 'site-report', period: `Aura Wears site report ${nice(days[0])} to ${nice(days[2])}`, report });
   const r = await fetch(`${site}/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
   if (!r.ok) return { sent: false, why: `form ${r.status}` };
   if (!force) await a.setJSON('report/last', { day: today });
