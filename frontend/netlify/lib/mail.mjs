@@ -47,7 +47,7 @@ const WA = '+91 63831 74213';
 const itemLines = (o) => o.items.map((i) => `• ${i.name} – size ${i.size} – ${rs(i.price)} – delivery in ${i.delivery}`);
 const near = (l) => (l ? `near ${String(l).replace(/^near\s+/i, '')}` : '');
 const addr = (o) => [o.address, near(o.landmark), `${o.city} – ${o.pincode}`, o.state].filter(Boolean).join(', ');
-const foot = ['', `Track your order or ask anything: WhatsApp us on ${WA} with your order number.`, 'Policies: https://letzplay2.netlify.app/policies/', '', '– Team WTFS'];
+const foot = ['', `Track your order or ask anything: WhatsApp us on ${WA} with your order number.`, 'Policies: https://wtfs.in/policies/', '', '– Team WTFS'];
 
 const CUSTOMER = {
   placed: (o) => ({
