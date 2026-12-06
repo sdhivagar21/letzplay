@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { usePicks, goTo } from '../context/PicksContext.jsx';
-import { useStock, setStockLocal } from '../context/useStock.js';
+import { useNavigate } from 'react-router-dom';
+import { usePicks, goTo, closeCheckout } from '../context/PicksContext.jsx';
+import { useStock } from '../context/useStock.js';
 import { imgFallback, imgSmall } from '../img.js';
 import { FORM_NAME } from '../data/site.js';
 import { rupees, HERO_DESIGNS } from '../data/railProducts.js';
@@ -27,7 +28,7 @@ const loadCashfree = () => (cfScript ||= new Promise((resolve, reject) => {
 // The order being paid for survives the trip to Cashfree and back (or a reload).
 const PENDING = 'aw-pending';
 export const readPending = () => { try { return JSON.parse(sessionStorage.getItem(PENDING) || 'null'); } catch { return null; } };
-const savePending = (v) => { try { if (v) sessionStorage.setItem(PENDING, JSON.stringify(v)); else sessionStorage.removeItem(PENDING); } catch { /* private mode */ } };
+export const savePending = (v) => { try { if (v) sessionStorage.setItem(PENDING, JSON.stringify(v)); else sessionStorage.removeItem(PENDING); } catch { /* private mode */ } };
 
 const check = (f, count) => {
   const e = {};
@@ -68,7 +69,8 @@ function Suggest({ inCart }) {
 }
 
 export default function InterestForm() {
-  const { list, count, unpick, clear } = usePicks();
+  const { list, count, unpick } = usePicks();
+  const navigate = useNavigate();
   const stock = useStock();
   const pending = useMemo(readPending, []);
   const [f, setF] = useState(() => pending?.f || EMPTY);
@@ -78,7 +80,6 @@ export default function InterestForm() {
   const [mode, setMode] = useState(() => pending?.gateway?.mode || 'sandbox');   // sandbox = test, no real money
   const [state, setState] = useState('idle');     // idle | sending | done | failed
   const [failMsg, setFailMsg] = useState('');
-  const [sent, setSent] = useState(null);
   const formRef = useRef(null);
   const cartTotal = list.reduce((n, p) => n + p.design.price, 0);
   const total = order?.total ?? cartTotal;
@@ -134,13 +135,8 @@ export default function InterestForm() {
     }
   };
 
-  const finish = (done, newStock, mailed) => {
-    if (newStock) setStockLocal(newStock);
-    setSent({ name: f.name.trim().split(/\s+/)[0], email: f.email.trim(), mailed, order: done });
-    setState('done');
-    setF(EMPTY); setStep('details'); setOrder(null); savePending(null);
-    clear();
-  };
+  // Paid (or maybe paid): the success page checks with Cashfree, then clears the cart.
+  const done = (id) => { closeCheckout(); navigate(`/payment-success?order=${encodeURIComponent(id)}`); };
 
   const orderCall = async (body) => {
     const res = await fetch('/.netlify/functions/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -149,54 +145,29 @@ export default function InterestForm() {
     return data;
   };
 
-  // Cashfree: open its payment screen; it comes back to /?cf_order=<id>.
+  // Cashfree's payment window opens over this page (no new tab). Some banks need
+  // their own page; those come back to /payment-success?order=<id> afterwards.
   const payCashfree = async (o = order) => {
     if (!o?.id) return;
     setFailMsg(''); setState('sending');
     try {
       const d = await orderCall({ action: 'cf-session', id: o.id });
-      if (d.paid) { finish(d.order, d.stock, d.mailed); return; }
+      if (d.paid) { done(o.id); return; }
       const Cashfree = await loadCashfree();
-      await Cashfree({ mode: d.mode === 'production' ? 'production' : 'sandbox' }).checkout({ paymentSessionId: d.session, redirectTarget: '_self' });
+      const r = await Cashfree({ mode: d.mode === 'production' ? 'production' : 'sandbox' })
+        .checkout({ paymentSessionId: d.session, redirectTarget: '_modal' });
+      if (r?.redirect) return;                       // the page is moving to the bank; it comes back on its own
+      if (r?.error) {                                // closed or failed: make sure it really was not paid
+        const v = await orderCall({ action: 'cf-verify', id: o.id }).catch(() => ({}));
+        if (v.paid) { done(o.id); return; }
+        setFailMsg('The payment was not completed. You can try again.'); setState('failed');
+        return;
+      }
+      done(o.id);
     } catch (err) {
       setFailMsg(err.message || 'Payment could not start. Try again.'); setState('failed');
     }
   };
-
-  // Back from Cashfree: check the payment once.
-  const checked = useRef(false);
-  useEffect(() => {
-    if (checked.current || !order) return;
-    const q = new URLSearchParams(window.location.search);
-    if (q.get('cf_order') !== order.id) return;
-    checked.current = true;
-    q.delete('cf_order');
-    window.history.replaceState(null, '', `${window.location.pathname}${q.toString() ? `?${q}` : ''}${window.location.hash}`);
-    setState('sending');
-    orderCall({ action: 'cf-verify', id: order.id })
-      .then((d) => {
-        if (d.paid) finish(d.order, d.stock, d.mailed);
-        else { setFailMsg('The payment was not completed. You can try again.'); setState('failed'); }
-      })
-      .catch((err) => { setFailMsg(err.message); setState('failed'); });
-  }, [order]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (state === 'done' && sent) {
-    return (
-      <section className="lead lead--done" id="preorder" aria-live="polite">
-        <div className="lead__thanks">
-          <h2 className="lead__title">Thanks, <span>{sent.name}</span></h2>
-          <p>Payment received. Your order <b>{sent.order.id}</b> is confirmed. We’ll let you know when it ships{sent.mailed ? <>, by email at <b>{sent.email}</b></> : ' on your number'}.</p>
-          <ul className="lead__sent">
-            {sent.order.items.map((i) => (
-              <li key={`${i.sku}-${i.size}`}>{i.name}<span>Size {i.size} · Delivery in {i.delivery}</span></li>
-            ))}
-          </ul>
-          <button type="button" className="rail-pill" onClick={() => { setState('idle'); setSent(null); goTo('designs'); }}>Shop more</button>
-        </div>
-      </section>
-    );
-  }
 
   const field = (name, label, props) => (
     <label className={`lead__field ${errors[name] ? 'has-error' : ''}`}>

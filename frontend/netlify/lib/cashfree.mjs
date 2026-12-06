@@ -34,7 +34,7 @@ export const cfSession = async (order, site) => {
       order_note: `WTFS ${order.id}`,
       customer_details: { customer_id: `c${order.phone}`, customer_name: order.name, customer_email: order.email, customer_phone: order.phone },
       order_meta: {
-        return_url: `${site}/?cf_order=${encodeURIComponent(order.id)}`,
+        return_url: `${site}/payment-success?order=${encodeURIComponent(order.id)}`,
         notify_url: `${site}/.netlify/functions/cf-webhook`,
       },
     }),

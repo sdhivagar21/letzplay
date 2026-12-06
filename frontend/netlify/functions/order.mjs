@@ -56,6 +56,10 @@ const formCopy = async (o) => {
 // Plain text only: no control characters or markup.
 const clean = (v, max) => String(v || '').replace(/[\x00-\x1f\x7f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
+// Enough for the payment-success page; no address or phone.
+const pub = (o) => ({ id: o.id, status: o.status, total: o.total, test: Boolean(o.test), first: String(o.name || '').split(' ')[0],
+  items: o.items.map((i) => ({ sku: i.sku, name: i.name, size: i.size, price: i.price, delivery: i.delivery })) });
+
 const newId = () => {
   const ist = new Date(Date.now() + 5.5 * 3600e3).toISOString();
   return `WT-${ist.slice(2, 4)}${ist.slice(5, 7)}${ist.slice(8, 10)}-${randomBytes(4).toString('hex').slice(0, 6).toUpperCase()}`;
@@ -133,17 +137,19 @@ export default async (req, context) => {
       const order = await s.get(`order/${id}`, { type: 'json' });
       if (!order) return bad('Order not found.');
       if (action === 'cf-session') {
-        if (order.status !== 'awaiting-payment') return json({ paid: true, order });
+        if (order.status === 'cancelled') return bad('This order was cancelled. Please place a new order.');
+        if (order.status !== 'awaiting-payment') return json({ paid: true, order: pub(order) });
         const site = process.env.URL || new URL(req.url).origin;
         const r = await cfSession(order, site);
-        if (r.paid) { const done = await confirmPaid(s, order); return json({ paid: true, ...done, mailed: mailReady() }); }
+        if (r.paid) { const done = await confirmPaid(s, order); return json({ paid: true, order: pub(done.order), stock: done.stock, mailed: mailReady() }); }
         if (r.error) return json({ message: 'Payment could not start. Try again in a minute.' }, 502);
         return json({ session: r.session, mode: cfMode() });
       }
-      if (order.status !== 'awaiting-payment') return json({ paid: true, order, stock: await readStock(s), mailed: mailReady() });
+      if (order.status === 'cancelled') return json({ paid: false, cancelled: true });
+      if (order.status !== 'awaiting-payment') return json({ paid: true, order: pub(order), stock: await readStock(s), mailed: mailReady() });
       if (!(await cfIsPaid(order))) return json({ paid: false });
       const done = await confirmPaid(s, order);
-      return json({ paid: true, ...done, mailed: mailReady() });
+      return json({ paid: true, order: pub(done.order), stock: done.stock, mailed: mailReady() });
     }
 
     if (action !== 'create') return bad('Please refresh the page and try again.');

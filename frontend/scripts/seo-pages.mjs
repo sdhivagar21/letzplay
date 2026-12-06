@@ -223,7 +223,8 @@ ${urls.map((u, i) => {
 `);
 // Search engines and AI assistants (ChatGPT, Claude, Perplexity, Gemini) are all welcome.
 const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot'];
-writeFileSync(new URL('robots.txt', OUT), `${bots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin`).join('\n\n')}\n\nUser-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /.netlify/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync(new URL('robots.txt', OUT), `${bots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin
+Disallow: /payment-success`).join('\n\n')}\n\nUser-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /payment-success\nDisallow: /.netlify/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // llms.txt: a plain summary of the shop for AI assistants (llmstxt.org).
 writeFileSync(new URL('llms.txt', OUT), `# WTFS – What The Fashions

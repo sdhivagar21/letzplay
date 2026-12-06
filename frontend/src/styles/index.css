@@ -1746,3 +1746,27 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 .ashop__unconf summary { cursor: pointer; font-size: 14px; color: rgba(255, 255, 255, .75); }
 .pay__test { display: inline-block; margin: 0 0 14px; padding: 4px 10px; border-radius: 999px; background: #f5c518; color: #0b0b0c; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .pay__cf { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: rgba(255, 255, 255, .55); }
+
+/* ---------- payment successful ---------- */
+.ptop { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 clamp(16px, 4vw, 40px); background: #0b0b0c; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ptop__logo img { display: block; height: 40px; width: auto; }
+.ptop__shop { color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; }
+.paid { min-height: 80vh; background: #0b0b0c; color: #ffffff; }
+.paid__box { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: clamp(36px, 7vw, 72px) 20px 64px; }
+.paid__title { margin: 0 0 12px; font: 800 clamp(28px, 5vw, 40px) / 1.1 var(--text); letter-spacing: -.01em; }
+.paid__text { margin: 0 0 18px; color: #d6d7da; font-size: 16px; line-height: 1.55; }
+.paid__text a, .paid__small a { color: #ffffff; }
+.paid__small { margin: 0 0 22px; color: #a9abb0; font-size: 14px; line-height: 1.55; }
+.paid__tick { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 20px; border-radius: 50%; background: #1f9d55; color: #ffffff; }
+@media (prefers-reduced-motion: no-preference) { .paid__tick { animation: show-pop .5s cubic-bezier(.3, 1.6, .5, 1); } }
+.paid__spin { display: block; width: 40px; height: 40px; margin-bottom: 20px; border: 3px solid rgba(255, 255, 255, .15); border-top-color: var(--cherry); border-radius: 50%; animation: paid-spin .8s linear infinite; }
+@keyframes paid-spin { to { transform: rotate(360deg); } }
+.paid__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 18px; }
+.paid__meta div { padding: 14px 16px; border-radius: 12px; background: #141416; }
+.paid__meta dt { margin-bottom: 4px; color: #a9abb0; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.paid__meta dd { margin: 0; font-size: 17px; font-weight: 800; word-break: break-all; }
+.paid__items { margin: 0 0 24px; padding: 0; list-style: none; }
+.paid__items li { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.paid__items span { color: #a9abb0; font-size: 14px; }
+.paid__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.paid__actions .rail-pill { text-decoration: none; }
