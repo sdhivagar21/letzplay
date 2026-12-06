@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { usePicks, goTo } from '../context/PicksContext.jsx';
+import { usePicks, goTo, closeCheckout } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { HERO_DESIGNS, PRICE, MRP, rupees } from '../data/railProducts.js';
 import { hasContact } from '../data/site.js';
 import { DeliveryNote, useInHand } from './Delivery.jsx';
 
-const OFF = Math.round((1 - PRICE / MRP) * 100);
+// Discount shown on each card, from that tee's own price (599 -> 20%, 666 -> 11%).
+const offFor = (d) => Math.round((1 - d.price / d.mrp) * 100);
 const CARD_SIZES = '(max-width: 720px) 92vw, (max-width: 1100px) 31vw, 400px';
+const FLAG_SIZES = '(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 600px';
 
 // Links scroll inside the page (the header stays on screen while they do).
 const jump = (id) => (e) => { e.preventDefault(); goTo(id); };
@@ -69,6 +71,27 @@ function HeaderLogo() {
    page so the cart count is always in reach. The cart is the same
    list as "your picks"; it opens the order form.
    ------------------------------------------------------------------ */
+// "Doom" brings the flagship card into view: the hero row swipes back to
+// it and the page scrolls so it sits just under the sticky header.
+const toDoom = (e) => {
+  e.preventDefault();
+  closeCheckout();
+  const card = document.getElementById('card-doom');
+  if (!card) return;
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const behavior = calm ? 'auto' : 'smooth';
+  card.parentElement?.scrollTo({ left: 0, behavior });
+  const head = document.querySelector('.shead')?.offsetHeight || 0;
+  window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - head - 8, behavior });
+};
+
+// Search jumps to Shop all and puts the cursor in its search box.
+const openSearch = (e) => {
+  e.preventDefault();
+  goTo('shop-all');
+  setTimeout(() => document.getElementById('shop-search')?.focus({ preventScroll: true }), 450);
+};
+
 export function ShopTop() {
   const { count } = usePicks();
   const contact = hasContact ? 'contact' : 'preorder';
@@ -83,10 +106,13 @@ export function ShopTop() {
           <HeaderLogo />
         </a>
         <nav className="shead__nav" aria-label="Main">
-          <a href="#shop" onClick={jump('shop')}>Shop</a>
-          <a href="#about" onClick={jump('about')}>About</a>
+          <a href="#card-doom" onClick={toDoom}>Doom</a>
+          <a href="#shop-all" onClick={jump('shop-all')}>Shop all</a>
           <a href={`#${contact}`} onClick={jump(contact)}>Contact</a>
         </nav>
+        <a className="shead__search" href="#shop-all" onClick={openSearch} aria-label="Search all designs">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6" fill="none" stroke="currentColor" strokeWidth="1.700" /><path d="m15 15 5 5" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" /></svg>
+        </a>
         <a className="shead__cart" href="#preorder" onClick={jump('preorder')}
            aria-label={count ? `Cart, ${count} ${count === 1 ? 'item' : 'items'}. Go to checkout` : 'Cart is empty'}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -104,7 +130,7 @@ export function ShopTop() {
    One product card: picture (back print first, front on tap),
    name, prices, sizes, Buy now and Add to cart.
    ------------------------------------------------------------------ */
-function HeroCard({ design, index }) {
+export function HeroCard({ design, index, anchor = true, eager = true }) {
   const { picks, pick } = usePicks();
   const inCart = picks[design.sku] || '';
   const [size, setSize] = useState(inCart);
@@ -136,17 +162,19 @@ function HeroCard({ design, index }) {
   const label = added ? 'Added' : inCart && inCart === size ? 'In cart' : 'Add to cart';
 
   return (
-    <article className={`pcard ${inCart ? 'is-in' : ''}`} style={{ '--i': index }} id={`card-${design.sku}`}>
+    <article className={`pcard ${inCart ? 'is-in' : ''} ${design.flagship ? 'pcard--flagship' : ''}`} style={{ '--i': index }} id={anchor ? `card-${design.sku}` : undefined}>
       <div className="pcard__media">
-        <span className="pcard__badge">Free shipping</span>
+        {design.flagship
+          ? <span className="pcard__badge pcard__badge--flag">Flagship</span>
+          : <span className="pcard__badge">Free shipping</span>}
         {/* tap the tee to flip it over: back print first, then the front */}
         <button type="button" className={`pcard__flip ${front ? '' : 'is-back'}`} onClick={() => setFront((v) => !v)}
                 aria-label={`${design.name} oversized tee, showing the ${front ? 'front' : 'back'}. Tap to see the ${front ? 'back' : 'front'}`}>
           {[0, 1].map((i) => (
             <img key={i} className={`pcard__img pcard__img--${i ? 'back' : 'front'}`}
-                 src={imgSrc(design.images[i])} srcSet={teeSrcSet(design.images[i])} sizes={CARD_SIZES}
+                 src={imgSrc(design.images[i])} srcSet={teeSrcSet(design.images[i])} sizes={design.flagship ? FLAG_SIZES : CARD_SIZES}
                  onError={imgFallback(design.images[i])} alt=""
-                 loading="eager" fetchpriority={i === 1 && index === 0 ? 'high' : undefined}
+                 loading={eager ? 'eager' : 'lazy'} fetchpriority={eager && i === 1 && index === 0 ? 'high' : undefined}
                  decoding="async" width="760" height="950" draggable="false" />
           ))}
         </button>
@@ -157,11 +185,12 @@ function HeroCard({ design, index }) {
       </div>
 
       <div className="pcard__body">
+        {design.flagship && <p className="pcard__kicker">The flagship drop</p>}
         <h3 className="pcard__name">{design.name}</h3>
         <p className="pcard__price">
           <b>{rupees(design.price)}</b>
           <s><span className="sr-only">Original price </span>{rupees(design.mrp)}</s>
-          <span className="pcard__off">{OFF}% off</span>
+          <span className="pcard__off">{offFor(design)}% off</span>
         </p>
 
         <fieldset className={`pcard__sizes ${needSize ? 'is-missing' : ''}`} aria-describedby={needSize ? errId : undefined}>
@@ -219,7 +248,7 @@ export default function ShopHero() {
     <section className="shero" id="shop" aria-labelledby="shero-title">
       <div className="shero__head">
         <h1 className="shero__title" id="shero-title">Not made to <span>blend in.</span></h1>
-        <p className="shero__lede">Original designs. Oversized comfort. Wear your identity.</p>
+        <p className="shero__lede">Led by <b>Doom</b>, our flagship tee. Original designs, oversized comfort.</p>
       </div>
       <div className="shero__grid" ref={gridRef} onScroll={onScroll}>
         {HERO_DESIGNS.map((d, i) => <HeroCard key={d.sku} design={d} index={i} />)}

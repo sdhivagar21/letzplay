@@ -1644,3 +1644,85 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
   .film__ch { padding: 22px 0 20px; }
   .show__try, .tryon__kicker, .tryon__link, .tryon__label { font-size: 12px; }
 }
+
+/* =========================================================
+   PRODUCT PRIORITY: Doom flagship, then Thalapathy Vijay and
+   Virat Kohli; everything else in Shop all.
+   ========================================================= */
+/* header: Doom · Shop all · Contact, search, cart */
+.shead { grid-template-columns: auto 1fr auto auto; column-gap: clamp(10px, 2vw, 28px); }
+.shead__search { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -6px; border-radius: 50%; color: #ffffff; transition: background-color .2s ease; }
+.shead__search:hover { background: rgba(255, 255, 255, .1); }
+.shead__nav a[href="#card-doom"] { color: #ffffff; }
+.shead__nav a[href="#card-doom"]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--cherry); vertical-align: middle; transform: translateY(-1px); }
+@media (max-width: 720px) {
+  .shead { column-gap: 6px; }
+  .shead__search { margin-right: -10px; }
+}
+@media (max-width: 380px) {
+  .shead__nav a[href="#card-doom"]::before { margin-right: 4px; }
+}
+
+/* hero: the flagship card is the widest and the first thing seen */
+.shero__lede b { color: #ffffff; font-weight: 700; }
+@media (min-width: 901px) {
+  .shero__grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; max-width: 1360px; }
+  .pcard--flagship .pcard__name { font-size: clamp(32px, 3.4vw, 52px); }
+  .pcard--flagship .pcard__price b { font-size: clamp(28px, 2.4vw, 36px); }
+}
+.pcard--flagship { border-color: rgba(200, 16, 46, .55); box-shadow: 0 0 0 1px rgba(200, 16, 46, .25), 0 30px 80px -30px rgba(200, 16, 46, .45); }
+.pcard--flagship .pcard__media { background: radial-gradient(70% 70% at 50% 45%, #2b3a24 0%, #1a1f17 55%, #121412 100%); }
+.pcard__badge--flag { background: var(--cherry); color: #ffffff; }
+.pcard__kicker { margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--cherry); }
+@media (max-width: 720px) { .pcard__kicker { font-size: 12px; } }
+
+/* Shop all: search, filters and every design */
+.sall { padding: clamp(48px, 7vw, 96px) var(--gutter); background: #0b0b0c; color: #ffffff; scroll-margin-top: 56px; }
+.sall__head { max-width: 1280px; margin: 0 auto 22px; }
+.sall__title { font-family: var(--display); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: clamp(40px, 6vw, 84px); line-height: .9; letter-spacing: -.02em; }
+.sall__title span { color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .85); }
+.sall__lede { margin-top: 12px; font-size: 15px; color: rgba(255, 255, 255, .65); }
+.sall__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; max-width: 1280px; margin: 0 auto; }
+.sall__search { position: relative; display: flex; align-items: center; flex: 1 1 280px; max-width: 440px; height: 50px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22); background: #141518; color: rgba(255, 255, 255, .6); }
+.sall__search:focus-within { border-color: #ffffff; color: #ffffff; }
+.sall__search input { flex: 1; min-width: 0; height: 100%; margin-left: 10px; border: 0; background: none; color: #ffffff; font: inherit; font-size: 16px; outline: none; }
+.sall__search input::-webkit-search-cancel-button { display: none; }
+.sall__clear { width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: 50%; background: none; color: #ffffff; font-size: 22px; line-height: 1; }
+.sall__cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.sall__cats::-webkit-scrollbar { display: none; }
+.sall__cats button { flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22); background: none; color: rgba(255, 255, 255, .8); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.sall__cats button.is-on { background: #ffffff; border-color: #ffffff; color: #0b0b0c; }
+.sall__count { max-width: 1280px; margin: 18px auto 14px; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.sall__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: clamp(14px, 2vw, 24px); max-width: 1280px; margin: 0 auto; align-items: start; }
+.sall__grid .pcard { animation: none; }
+.sall__empty { display: grid; justify-items: start; gap: 14px; max-width: 1280px; margin: 0 auto; color: rgba(255, 255, 255, .7); }
+@media (max-width: 720px) {
+  .sall__tools { flex-direction: column; align-items: stretch; }
+  .sall__search { max-width: none; flex-basis: auto; }
+  .sall__cats { margin: 0 calc(var(--gutter) * -1); padding: 2px var(--gutter); }
+  .sall__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* checkout: recommended next */
+.lead__suggest { margin-top: 22px; }
+.lead__suggest-title { margin-bottom: 10px; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.lead__suggest ul { display: grid; gap: 8px; }
+.lead__suggest button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 6px 12px 6px 6px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .12); background: #141518; color: #ffffff; text-align: left; }
+.lead__suggest button:hover { border-color: rgba(255, 255, 255, .4); }
+.lead__suggest img { width: 52px; height: 52px; border-radius: 6px; object-fit: contain; background: #1d1e22; }
+.lead__suggest span { display: grid; gap: 2px; font-size: 14px; }
+.lead__suggest em { justify-self: start; padding: 1px 7px; border-radius: 999px; background: var(--cherry); font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.lead__suggest i { font-style: normal; font-size: 12.5px; color: rgba(255, 255, 255, .6); }
+.shero .pcard { scroll-margin-top: 72px; } @media (max-width: 720px) { .shero .pcard { scroll-margin-top: 64px; } }
+.shead__nav a { white-space: nowrap; }
+@media (max-width: 420px) {
+  .shead__nav { gap: 10px; }
+  .shead__nav a { font-size: 10.5px; letter-spacing: .08em; }
+  .shead__nav a[href="#card-doom"]::before { width: 5px; height: 5px; margin-right: 4px; }
+  .shead__logo img, .shead__logo svg { max-width: 64px; }
+}
+@media (max-width: 420px) {
+  .shead { column-gap: 2px; padding-right: 10px; }
+  .shead__search, .shead__cart { width: 40px; margin-right: 0; }
+}
+@media (max-width: 720px) { .sall__search { flex: none; width: 100%; box-sizing: border-box; } .sall__tools > * { min-width: 0; } }

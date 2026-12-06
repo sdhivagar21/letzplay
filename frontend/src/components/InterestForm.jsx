@@ -4,7 +4,7 @@ import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { useStock, setStockLocal } from '../context/useStock.js';
 import { imgFallback, imgSmall } from '../img.js';
 import { FORM_NAME, UPI } from '../data/site.js';
-import { rupees } from '../data/railProducts.js';
+import { rupees, HERO_DESIGNS } from '../data/railProducts.js';
 import { deliveryFor, inHand, READY, MADE } from '../data/stock.js';
 
 const EMPTY = { name: '', phone: '', email: '', location: '' };
@@ -39,6 +39,28 @@ function UpiQr({ text }) {
    (QR code, or the UPI app button on phones) and enter the 12-digit
    transaction ID. The order is saved on the server, which takes the
    pieces from stock; an email copy is sent through Netlify Forms. */
+// Recommended next: Doom first, then Thalapathy Vijay, then Virat Kohli,
+// skipping what is already in the cart. A tap goes to that tee's card to pick a size.
+function Suggest({ inCart }) {
+  const items = HERO_DESIGNS.filter((d) => !inCart.includes(d.sku)).slice(0, 2);
+  if (!items.length) return null;
+  return (
+    <div className="lead__suggest">
+      <p className="lead__suggest-title">{inCart.length ? 'Add to your order' : 'Start with the bestsellers'}</p>
+      <ul>
+        {items.map((d) => (
+          <li key={d.sku}>
+            <button type="button" onClick={() => goTo(`card-${d.sku}`)}>
+              <img src={imgSmall(d.images[1])} onError={imgFallback(d.images[1])} alt="" width="56" height="56" loading="lazy" decoding="async" />
+              <span><b>{d.name}</b>{d.flagship ? <em>Flagship</em> : null}<i>{rupees(d.price)} · choose size</i></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function InterestForm() {
   const { list, count, unpick, clear } = usePicks();
   const stock = useStock();
@@ -64,7 +86,7 @@ export default function InterestForm() {
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
-      if (first === 'picks') goTo('designs');
+      if (first === 'picks') goTo('shop');
       else formRef.current?.querySelector(`[name="${first}"]`)?.focus();
       return;
     }
@@ -156,9 +178,11 @@ export default function InterestForm() {
             <li className="lead__total"><span>Shipping</span><b>Free</b></li>
             <li className="lead__total lead__total--sum"><span>Total</span><b>{rupees(total)}</b></li>
           </ul>
-        ) : (
+        ) : null}
+        {step === 'details' && <Suggest inCart={list.map((p) => p.design.sku)} />}
+        {count ? null : (
           <p className={`lead__empty ${errors.picks ? 'has-error' : ''}`} role={errors.picks ? 'alert' : undefined}>
-            <button type="button" className="rail-pill" onClick={() => goTo('designs')}>{errors.picks ? 'Pick a tee first' : 'Pick your tees'}</button>
+            <button type="button" className="rail-pill" onClick={() => goTo('shop')}>{errors.picks ? 'Pick a tee first' : 'Pick your tees'}</button>
           </p>
         )}
       </div>

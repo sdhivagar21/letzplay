@@ -4,6 +4,7 @@ import ClothingRail from '../components/ClothingRail.jsx';
 import ShopHero, { ShopTop } from '../components/ShopHero.jsx';
 import Reels from '../components/Reels.jsx';
 import Checkout from '../components/Checkout.jsx';
+import ShopAll from '../components/ShopAll.jsx';
 import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { imgSrc, imgSmall, imgFallback, teeSrcSet } from '../img.js';
 import { isLite } from '../perf.js';
@@ -1072,6 +1073,8 @@ export default function Home() {
         </div>
         {DESIGNS.map((d, i) => <Showcase key={d.sku} design={d} index={i} total={DESIGNS.length} onTry={openTryOn} dragTees={liveOn} />)}
       </section>
+
+      <ShopAll />
 
       <TryOn sku={tryOn} onSku={setTryOn} onLive={liveOn ? openLive : null} />
       {liveAsk && <LiveTryOn request={liveAsk} onClose={closeLive} onFallback={liveToPreview} />}
