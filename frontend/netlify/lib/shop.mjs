@@ -32,6 +32,4 @@ export const cleanStock = (input) => {
 
 export const delivery = (ready) => (ready ? READY : MADE);
 
-export const isAdmin = (req) => !!process.env.ADMIN_KEY && req.headers.get('x-admin-key') === process.env.ADMIN_KEY;
-
 export const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });

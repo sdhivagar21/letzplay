@@ -1,4 +1,5 @@
-import { shop, readStock, cleanStock, isAdmin, json } from '../lib/shop.mjs';
+import { shop, readStock, cleanStock, json } from '../lib/shop.mjs';
+import { checkAdmin } from '../lib/guard.mjs';
 import { sendReport } from '../lib/analytics.mjs';
 
 /* Admin only (x-admin-key header = ADMIN_KEY).
@@ -15,9 +16,9 @@ const listOrders = async (s) => {
   return orders.filter(Boolean).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 };
 
-export default async (req) => {
-  if (!process.env.ADMIN_KEY) return json({ message: 'ADMIN_KEY is not set on the site' }, 503);
-  if (!isAdmin(req)) return json({ message: 'Unauthorized' }, 401);
+export default async (req, context) => {
+  const denied = await checkAdmin(req, context);
+  if (denied) return denied;
   const s = shop();
   try {
     if (req.method === 'GET') return json({ stock: await readStock(s), orders: await listOrders(s) });
@@ -31,7 +32,8 @@ export default async (req) => {
     }
     if (b.action === 'status') {
       if (!STATUSES.includes(b.status)) return json({ message: 'Unknown status' }, 400);
-      const key = `order/${String(b.id || '')}`;
+      if (!/^AW-[0-9A-Z-]{4,24}$/.test(String(b.id || ''))) return json({ message: 'Order not found' }, 404);
+      const key = `order/${b.id}`;
       const order = await s.get(key, { type: 'json' });
       if (!order) return json({ message: 'Order not found' }, 404);
       const stock = await readStock(s);

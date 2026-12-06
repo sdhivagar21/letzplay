@@ -1,11 +1,14 @@
 import { getStore } from '@netlify/blobs';
+import { sameSite, limit, who } from '../lib/guard.mjs';
 
 // Counts one visit. The page calls this once per browser per day.
 // Stored as { total, days: { 'YYYY-MM-DD': n } } with days in India time.
 const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
-export default async (req) => {
+export default async (req, context) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  if (!sameSite(req)) return new Response('Not allowed', { status: 403 });
+  if (!(await limit('visit', who(req, context), 3, 86400))) return Response.json({ ok: true });
   try {
     const store = getStore({ name: 'stats', consistency: 'strong' });
     const data = (await store.get('visits', { type: 'json' })) || { total: 0, days: {} };

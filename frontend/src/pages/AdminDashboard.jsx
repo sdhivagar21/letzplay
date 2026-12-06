@@ -18,7 +18,8 @@ export default function AdminDashboard() {
     setState('loading'); setMessage('');
     try {
       const res = await fetch('/.netlify/functions/stats', { headers: { 'x-admin-key': k } });
-      if (res.status === 401) { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } setKey(''); setState('locked'); setMessage('That passcode is not right.'); return; }
+      if (res.status === 401) { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } setKey(''); setState('locked'); setMessage('That passcode is not right. After 5 wrong tries the admin locks for 30 minutes.'); return; }
+      if (res.status === 429) { const d = await res.json().catch(() => ({})); try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } setKey(''); setState('locked'); setMessage(d.message || 'Too many wrong passcodes. Try again later.'); return; }
       if (!res.ok) throw new Error(String(res.status));
       setData(await res.json());
       try { sessionStorage.setItem(KEY, k); } catch { /* ignore */ }

@@ -1042,6 +1042,13 @@ function PickBar() {
 }
 
 export default function Home() {
+  // Links like /#card-doom or /#shop-all (from the product pages) land on that spot.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!/^[a-z0-9-]{2,40}$/.test(id)) return undefined;
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, []);
   const [tryOn, setTryOn] = useState(DESIGNS[0].sku);
   const live = useLiveStatus();                        // { enabled } once the site has answered
   const liveOn = Boolean(live?.enabled);

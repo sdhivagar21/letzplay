@@ -1,6 +1,6 @@
 // frontend/src/components/Footer.jsx
 import React from 'react';
-import { CONTACT, hasContact } from '../data/site.js';
+import { CONTACT, hasContact, SEO_PAGES } from '../data/site.js';
 import { track } from '../track.js';
 
 // One compact band: logo and brand line, help links, copyright.
@@ -27,6 +27,9 @@ export default function Footer() {
           </nav>
         )}
       </div>
+      <nav className="sfoot__shop" aria-label="Designs">
+        {SEO_PAGES.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+      </nav>
       <p className="sfoot__copy">© {year} Aura Wears</p>
     </footer>
   );

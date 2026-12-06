@@ -1,13 +1,13 @@
 import { getStore } from '@netlify/blobs';
+import { checkAdmin } from '../lib/guard.mjs';
 
 // Visitor numbers for the admin page. Needs the passcode stored in the
 // ADMIN_KEY environment variable of the Netlify site.
 const dayAt = (offset) => new Date(Date.now() + 5.5 * 3600e3 - offset * 864e5).toISOString().slice(0, 10);
 
-export default async (req) => {
-  const expected = process.env.ADMIN_KEY;
-  if (!expected) return Response.json({ message: 'ADMIN_KEY is not set on the site' }, { status: 503 });
-  if (req.headers.get('x-admin-key') !== expected) return Response.json({ message: 'Unauthorized' }, { status: 401 });
+export default async (req, context) => {
+  const denied = await checkAdmin(req, context);
+  if (denied) return denied;
   try {
     const store = getStore({ name: 'stats', consistency: 'strong' });
     const data = (await store.get('visits', { type: 'json' })) || { total: 0, days: {} };
