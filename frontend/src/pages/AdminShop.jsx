@@ -11,7 +11,7 @@ const STATUS = {
 };
 const when = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-/* Admin: stock in hand (editable) and orders (check the UPI payment,
+/* Admin: stock in hand (editable) and orders (paid through Cashfree,
    then mark Paid / Shipped, or Cancel, which puts the stock back). */
 export default function AdminShop({ adminKey }) {
   const [stock, setStock] = useState(null);
@@ -107,7 +107,7 @@ export default function AdminShop({ adminKey }) {
       ) : busy === 'load' ? <p className="muted">Loading…</p> : null}
 
       <h2 className="h-display h-2 admin__sub">Orders {waiting ? <span className="ashop__badge">{waiting} to check</span> : null}</h2>
-      <p className="tiny muted">Open your UPI app: each payment's note has its order number (WTFS WT-…). Mark the matching order Paid. Cancel orders with no payment after 24 hours.</p>
+      <p className="tiny muted">Orders are paid through Cashfree and marked Paid automatically. Pack them, then mark them Shipped. Orders with a TEST label were paid in Cashfree test mode (no real money).</p>
       {msg && <p className="note" role="status">{msg}</p>}
       {real.length ? (
         <ul className="ashop__orders">
@@ -136,8 +136,8 @@ export default function AdminShop({ adminKey }) {
 
       {unconfirmed.length ? (
         <details className="ashop__unconf">
-          <summary>Checkouts not confirmed ({unconfirmed.length}) · the customer reached payment but didn't tap “I've paid”</summary>
-          <p className="tiny muted">Usually they didn't pay. If a UPI payment arrived with one of these numbers in its note, mark it Paid and it becomes a normal order.</p>
+          <summary>Checkouts not paid ({unconfirmed.length}) · the customer reached payment but didn't finish it</summary>
+          <p className="tiny muted">Usually they changed their mind. If Cashfree shows a successful payment for one of these order numbers, mark it Paid and it becomes a normal order.</p>
           <ul className="ashop__orders">
             {unconfirmed.map((o) => (
               <li key={o.id} className="ashop__order">

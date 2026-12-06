@@ -69,7 +69,7 @@ const CUSTOMER = {
   cancelled: (o) => ({
     subject: `Order ${o.id} cancelled – WTFS`,
     lines: [`# Order cancelled`, `Hi ${o.name.split(' ')[0]}, order ${o.id} has been cancelled.`,
-      'If you paid for it, the full amount will be refunded to the same UPI account within 5–7 working days.', ...foot],
+      'If you paid for it, the full amount will be refunded to the same payment method within 5–7 working days.', ...foot],
   }),
 };
 

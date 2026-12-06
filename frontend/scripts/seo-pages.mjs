@@ -103,7 +103,7 @@ const faq = (d) => {
     ['What does it cost?', `${rupees(d.price)} (was ${rupees(d.mrp)}), with free shipping across India.`],
     ['How fast is delivery?', ready.length ? `Sizes ${ready.join(', ')} are in stock and arrive in ${READY}. Other sizes are made to order and arrive in ${MADE}.` : `Made to order, delivered in ${MADE}.`],
     ['Which sizes are there?', `${d.sizes.join(', ')}, in an oversized fit with dropped shoulders.`],
-    ['How do I pay?', 'Pay online by UPI: GPay, PhonePe, Paytm or any UPI app, using the QR code or the pay button at checkout.'],
+    ['How do I pay?', 'Pay online at checkout through Cashfree Payments: UPI (GPay, PhonePe, Paytm), debit or credit card, net banking or wallets.'],
   ];
   return { items, ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } };
 };
@@ -144,7 +144,7 @@ ${d.flagship ? '<span class="flag">Flagship</span>' : ''}
 <li><b>Free shipping</b> across India</li>
 <li><b>Sizes:</b> ${d.sizes.join(', ')} · oversized fit${inHand(d).length ? ` · ${inHand(d).join(', ')} in stock (${READY})` : ''}</li>
 <li><b>Colour:</b> ${esc(d.color)}</li>
-<li><b>Pay by UPI:</b> GPay, PhonePe, Paytm</li>
+<li><b>Pay online:</b> UPI, cards, net banking, wallets (Cashfree)</li>
 </ul>
 <a class="buy" href="${buyHref(d)}">Choose size &amp; buy</a>
 </div>
@@ -188,12 +188,12 @@ ${sec('Shipping', [
     'Please give a complete address with the right pincode and a mobile number that is reachable. If a parcel comes back because the address was wrong or nobody accepted it, we will contact you to arrange a re-delivery.',
   ])}
 ${sec('Payment', [
-    'We take payment by UPI (Google Pay, PhonePe, Paytm or any UPI app) before dispatch. Each payment carries your order number in its note.',
-    'We confirm every payment by hand and email you when it is confirmed. Orders that are not paid within 24 hours are cancelled.',
-    'We never see or store your bank or card details; the payment happens in your UPI app.',
+    'We take payment online at checkout through Cashfree Payments, a secure payment gateway: UPI (Google Pay, PhonePe, Paytm), debit and credit cards, net banking and wallets.',
+    'Your order is confirmed as soon as the payment goes through. Orders that are not paid are not processed.',
+    'We never see or store your bank or card details; they are handled by Cashfree.',
   ])}
 ${sec('Cancellation and refunds', [
-    'You can cancel your order any time <b>before it ships</b>. Message us on WhatsApp with your order number and we refund the full amount to the same UPI account within 5–7 working days.',
+    'You can cancel your order any time <b>before it ships</b>. Message us on WhatsApp with your order number and we refund the full amount to the same payment method within 5–7 working days.',
     'If we have to cancel an order (for example, a size we cannot make), we refund you in full in the same way.',
   ])}
 ${sec('No returns or exchanges after delivery', [
@@ -228,7 +228,7 @@ writeFileSync(new URL('robots.txt', OUT), `${bots.map((b) => `User-agent: ${b}\n
 // llms.txt: a plain summary of the shop for AI assistants (llmstxt.org).
 writeFileSync(new URL('llms.txt', OUT), `# WTFS – What The Fashions
 
-> WTFS (What The Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹599 (₹666 for anime and GTA designs, was ₹750), free shipping across India, sizes S to XXL, payment by UPI (GPay, PhonePe, Paytm). Sizes in stock arrive in ${READY}; other sizes are made to order and arrive in ${MADE}.
+> WTFS (What The Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹599 (₹666 for anime and GTA designs, was ₹750), free shipping across India, sizes S to XXL, online payment by UPI, cards or net banking. Sizes in stock arrive in ${READY}; other sizes are made to order and arrive in ${MADE}.
 
 ## Designs (in order of popularity)
 

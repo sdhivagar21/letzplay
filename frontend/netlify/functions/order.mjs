@@ -2,19 +2,18 @@ import { randomBytes } from 'node:crypto';
 import { shop, readStock, BY_SKU, delivery, json } from '../lib/shop.mjs';
 import { sameSite, limit, who, readBody } from '../lib/guard.mjs';
 import { mailReady, emailCustomer, emailOwnerOrder } from '../lib/mail.mjs';
-import { cfFor, cfMode, cfSession, cfIsPaid } from '../lib/cashfree.mjs';
+import { cfReady, cfMode, cfSession, cfIsPaid } from '../lib/cashfree.mjs';
 
-/* Orders, in two steps so a paid order is never lost:
+/* Orders, paid through Cashfree:
    1. { action: 'create', items: [{ sku, size }], name, phone, email,
         address, landmark, city, pincode, state }
-      Saves the order as "awaiting-payment" before the customer pays, so its
-      number can go in the UPI payment note. Stock is not touched yet.
-   2. { action: 'confirm', id }   (the customer tapped "I've paid")
-      Takes in-hand pieces from stock, sets "payment-check", and emails the
-      owner and the customer.
-   Prices come from the site's own product data, never from the browser.
-   If a customer pays but never taps "I've paid", the owner still sees the
-   order (with the same number as the UPI note) on the admin page. */
+      Saves the order as "awaiting-payment"; stock is not touched yet.
+   2. { action: 'cf-session', id }  starts the Cashfree payment.
+   3. { action: 'cf-verify', id }   after the customer comes back (and the
+      cf-webhook function, if they never come back): when Cashfree's API says
+      PAID for the right amount, the order becomes Paid, in-hand pieces are
+      taken from stock, and the owner and customer are emailed.
+   Prices come from the site's own product data, never from the browser. */
 const bad = (message) => json({ message }, 400);
 const rs = (n) => `Rs ${Number(n).toLocaleString('en-IN')}`;
 const ID_RE = /^(AW|WT)-[0-9A-Z-]{4,24}$/;
@@ -30,7 +29,7 @@ const notifyOwner = async (o) => {
   const apikey = process.env.CALLMEBOT_APIKEY;
   if (!phone || !apikey) return;
   const text = [`NEW ORDER ${o.id}`, ...o.items.map((i) => `- ${i.name} | ${i.size} | ${rs(i.price)} | ${i.ready ? 'IN STOCK' : 'make'} ${i.delivery}`),
-    `Total ${rs(o.total)} - check UPI payment`, `${o.name} | ${o.phone}`, `${o.address}, ${o.city} ${o.pincode}`].join('\n');
+    `Total ${rs(o.total)} - paid through Cashfree${o.test ? ' (TEST)' : ''}`, `${o.name} | ${o.phone}`, `${o.address}, ${o.city} ${o.pincode}`].join('\n');
   try {
     await fetch(`https://api.callmebot.com/whatsapp.php?${new URLSearchParams({ phone, text, apikey })}`, { signal: AbortSignal.timeout(6000) });
   } catch (err) { console.error('whatsapp_notify_failed', err?.message); }
@@ -120,9 +119,9 @@ export default async (req, context) => {
   if (!sameSite(req)) return json({ message: 'Not allowed' }, 403);
   let b;
   try { const t = await readBody(req, 8000); if (t === null) return bad('Bad request'); b = JSON.parse(t); } catch { return bad('Bad request'); }
-  const action = b?.action || 'legacy';
+  const action = b?.action || '';
   // Mobile networks put many people behind one address, so these are generous.
-  if (!(await limit(`order-${action === 'confirm' ? 'confirm' : 'create'}`, who(req, context), 30, 3600))) {
+  if (!(await limit(`order-${action === 'create' ? 'create' : 'pay'}`, who(req, context), 30, 3600))) {
     return json({ message: 'Too many tries from this connection. Wait a few minutes or message us on WhatsApp.' }, 429);
   }
   const s = shop();
@@ -133,7 +132,6 @@ export default async (req, context) => {
       if (!ID_RE.test(id)) return bad('Order not found.');
       const order = await s.get(`order/${id}`, { type: 'json' });
       if (!order) return bad('Order not found.');
-      if (!order.gateway || order.gateway.name !== 'cashfree') return bad('This order is paid by UPI QR.');
       if (action === 'cf-session') {
         if (order.status !== 'awaiting-payment') return json({ paid: true, order });
         const site = process.env.URL || new URL(req.url).origin;
@@ -148,22 +146,8 @@ export default async (req, context) => {
       return json({ paid: true, ...done, mailed: mailReady() });
     }
 
-    if (action === 'confirm') {
-      const id = String(b.id || '');
-      if (!ID_RE.test(id)) return bad('Order not found.');
-      const order = await s.get(`order/${id}`, { type: 'json' });
-      if (!order) return bad('Order not found.');
-      if (order.status !== 'awaiting-payment') return json({ order, stock: await readStock(s) });   // already confirmed
-      if (order.gateway?.name === 'cashfree') return bad('Finish the payment on the payment screen.');
-      const stock = await readStock(s);
-      takeStock(order, stock);
-      order.status = 'payment-check';
-      order.confirmedAt = new Date().toISOString();
-      await s.setJSON('stock', stock);
-      await s.setJSON(`order/${id}`, order);
-      await tellEveryone(order);
-      return json({ order, stock, mailed: mailReady() });
-    }
+    if (action !== 'create') return bad('Please refresh the page and try again.');
+    if (!cfReady()) return json({ message: 'Online payment is being set up. Please check back soon.' }, 503);
 
     const items = Array.isArray(b?.items) ? b.items.slice(0, 10) : [];
     if (!items.length) return bad('Your cart is empty.');
@@ -178,16 +162,9 @@ export default async (req, context) => {
     const order = {
       id: newId(), createdAt: new Date().toISOString(), status: 'awaiting-payment', ...details,
       items: lines, total: lines.reduce((n, l) => n + l.price, 0), shipping: 0, stockTaken: false,
-      gateway: cfFor(b.test) ? { name: 'cashfree', mode: cfMode() } : { name: 'upi' },
+      gateway: { name: 'cashfree', mode: cfMode() },
     };
     if (order.gateway.mode === 'sandbox') order.test = true;   // Cashfree test payment: no real money
-    if (action === 'legacy') {           // an older page that still pays first: confirm at once
-      takeStock(order, stock); order.status = 'payment-check';
-      await s.setJSON('stock', stock);
-      await s.setJSON(`order/${order.id}`, order);
-      await tellEveryone(order);
-      return json({ order, stock });
-    }
     await s.setJSON(`order/${order.id}`, order);
     return json({ order, gateway: order.gateway });
   } catch (err) {

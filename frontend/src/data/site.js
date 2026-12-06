@@ -10,14 +10,6 @@ export const CONTACT = {
 
 export const hasContact = Object.values(CONTACT).some(Boolean);
 
-// Where customers pay (GPay / any UPI app). The checkout shows a QR code
-// and a "pay with UPI app" button for the exact total.
-// Leave id empty and checkout says payment is being set up.
-export const UPI = {
-  id: 'sdhivagar21-2@okaxis', // your UPI ID, e.g. 'wtfs@okaxis'
-  name: 'WTFS',  // name shown in the customer's UPI app
-};
-
 // Name of the Netlify form that receives pre-order interest.
 // It must match the hidden form in index.html.
 export const FORM_NAME = 'preorder-interest';

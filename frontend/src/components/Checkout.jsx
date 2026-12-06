@@ -18,7 +18,7 @@ export default function Checkout() {
     const onClose = () => setShown(false);
     window.addEventListener('aw-checkout-open', onOpen);
     window.addEventListener('aw-checkout-close', onClose);
-    // back from the UPI app (or a reload) with an order waiting to be confirmed: reopen it
+    // back from Cashfree (or a reload) with an order waiting to be confirmed: reopen it
     if (readPending()?.order) onOpen();
     return () => { window.removeEventListener('aw-checkout-open', onOpen); window.removeEventListener('aw-checkout-close', onClose); };
   }, []);

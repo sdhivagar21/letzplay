@@ -6,7 +6,7 @@ import { START_STOCK, READY, MADE } from '../../src/data/stock.js';
    Storage (Netlify Blobs, store "shop"):
      stock           { sku: { size: count } }
      order/<id>      one order
-     utr/<number>    marks a UPI transaction id as used */
+*/
 export const shop = () => getStore({ name: 'shop', consistency: 'strong' });
 
 export const BY_SKU = Object.fromEntries(DESIGNS.map((d) => [d.sku, d]));

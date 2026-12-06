@@ -120,7 +120,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   L.push(`- Best sellers: ${top(sold, 5).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`);
   L.push(`- Sizes sold: ${top(sizes).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`);
   L.push(`- Orders still waiting for a payment check (all time): ${waiting}`);
-  L.push(`- Checkouts started but "I've paid" not tapped: ${unconfirmed} (match these to any UPI payment by order number)`);
+  L.push(`- Checkouts started but not paid: ${unconfirmed}`);
   L.push('');
   L.push('STOCK IN HAND NOW');
   for (const d of DESIGNS) {
