@@ -1772,3 +1772,5 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 .paid__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .paid__actions .rail-pill { text-decoration: none; }
 .paid__actions .rail-pill:not(.rail-pill--solid) { color: #ffffff; border-color: rgba(255, 255, 255, .35); background: transparent; }
+.paid__auto { margin: 20px 0 0; }
+.paid__auto button { padding: 0; border: 0; background: none; color: #ffffff; font: inherit; text-decoration: underline; cursor: pointer; }

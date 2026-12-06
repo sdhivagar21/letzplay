@@ -45,6 +45,17 @@ export default function PaymentSuccess() {
     return () => { stop = true; };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // After a successful payment, back to the shop on its own so they can see more tees.
+  const [left, setLeft] = useState(8);
+  const [stay, setStay] = useState(false);
+  const toShop = () => navigate('/#designs');
+  useEffect(() => {
+    if (view.st !== 'paid' || stay) return undefined;
+    if (left <= 0) { toShop(); return undefined; }
+    const t = setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [view.st, left, stay]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const retry = () => { navigate('/'); setTimeout(openCheckout, 60); };
   const o = view.order;
 
@@ -74,9 +85,10 @@ export default function PaymentSuccess() {
               {o.items.map((i) => <li key={`${i.sku}-${i.size}`}><b>{i.name}</b><span>Size {i.size} · Delivery in {i.delivery}</span></li>)}
             </ul>
             <div className="paid__actions">
-              <a href={waTrack(o.id)} target="_blank" rel="noopener noreferrer" className="rail-pill rail-pill--solid">Track on WhatsApp</a>
-              <Link to="/" className="rail-pill">Continue shopping</Link>
+              <a href={waTrack(o.id)} target="_blank" rel="noopener noreferrer" className="rail-pill rail-pill--solid" onClick={() => setStay(true)}>Track on WhatsApp</a>
+              <Link to="/#designs" className="rail-pill">Continue shopping</Link>
             </div>
+            {!stay && <p className="paid__small paid__auto">Taking you back to the shop in {left}s… <button type="button" onClick={() => setStay(true)}>Stay here</button></p>}
           </>
         )}
         {view.st === 'failed' && (
