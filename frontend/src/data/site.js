@@ -30,4 +30,5 @@ export const SEO_PAGES = [
   ['Nothing Happened anime T-shirt', '/nothing-happened-anime-oversized-t-shirt/'],
   ['GTA oversized T-shirt', '/gta-oversized-t-shirt/'],
   ['All oversized T-shirts', '/oversized-t-shirts/'],
+  ['Shipping, cancellation & refund policy', '/policies/'],
 ];

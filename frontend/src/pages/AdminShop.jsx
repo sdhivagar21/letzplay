@@ -3,6 +3,7 @@ import { DESIGNS, rupees } from '../data/railProducts.js';
 import { READY, MADE } from '../data/stock.js';
 
 const STATUS = {
+  'awaiting-payment': 'Not confirmed',
   'payment-check': 'Check payment',
   paid: 'Paid',
   shipped: 'Shipped',
@@ -49,12 +50,19 @@ export default function AdminShop({ adminKey }) {
     catch (e) { setMsg(e.message); } finally { setBusy(''); }
   };
   const setStatus = async (id, status) => {
-    if (status === 'cancelled' && !window.confirm(`Cancel order ${id}? Pieces it took from stock go back.`)) return;
+    if (status === 'cancelled' && !window.confirm(`Cancel order ${id}? Pieces it took from stock go back, and the customer is emailed that it's cancelled (refund within 5–7 days if they paid).`)) return;
+    let tracking;
+    if (status === 'shipped') {
+      tracking = window.prompt("Courier and tracking number for the customer's email (for example: DTDC 1234567890). Leave empty if you don't have it.", '');
+      if (tracking === null) return;
+    }
     setBusy(id); setMsg('');
     try {
-      const d = await call('POST', { action: 'status', id, status });
+      const d = await call('POST', { action: 'status', id, status, tracking });
       setOrders((list) => list.map((o) => (o.id === id ? d.order : o)));
       setStock(d.stock); setDraft(JSON.parse(JSON.stringify(d.stock)));
+      if (d.emailed) setMsg(`${id}: customer emailed.`);
+      else if (['paid', 'shipped', 'cancelled'].includes(status) && !d.mail) setMsg(`${id} updated. Customer emails start once Gmail sending is set up (GMAIL_USER and GMAIL_APP_PASSWORD in Netlify).`);
     } catch (e) { setMsg(e.message); } finally { setBusy(''); }
   };
 
@@ -66,6 +74,10 @@ export default function AdminShop({ adminKey }) {
 
   const dirty = stock && JSON.stringify(draft) !== JSON.stringify(stock);
   const waiting = orders.filter((o) => o.status === 'payment-check').length;
+  // checkouts where the customer never tapped "I've paid": keep the last 7 days, apart from the rest
+  const weekAgo = Date.now() - 7 * 864e5;
+  const unconfirmed = orders.filter((o) => o.status === 'awaiting-payment' && Date.parse(o.createdAt) > weekAgo);
+  const real = orders.filter((o) => o.status !== 'awaiting-payment');
 
   return (
     <div className="ashop">
@@ -95,16 +107,18 @@ export default function AdminShop({ adminKey }) {
       ) : busy === 'load' ? <p className="muted">Loading…</p> : null}
 
       <h2 className="h-display h-2 admin__sub">Orders {waiting ? <span className="ashop__badge">{waiting} to check</span> : null}</h2>
-      <p className="tiny muted">Open your UPI app, find a payment of the same amount from around the order time, then mark the order Paid. Cancel if no payment arrived.</p>
+      <p className="tiny muted">Open your UPI app: each payment's note has its order number (WTFS WT-…). Mark the matching order Paid. Cancel orders with no payment after 24 hours.</p>
       {msg && <p className="note" role="status">{msg}</p>}
-      {orders.length ? (
+      {real.length ? (
         <ul className="ashop__orders">
-          {orders.map((o) => (
+          {real.map((o) => (
             <li key={o.id} className={`ashop__order is-${o.status}`}>
               <div className="ashop__ohead">
                 <b>{o.id}</b><span className="ashop__status">{STATUS[o.status] || o.status}</span><span className="muted">{when(o.createdAt)}</span>
               </div>
-              <p><b>{o.name}</b> · <a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`mailto:${o.email}`}>{o.email}</a> · {o.location}</p>
+              <p><b>{o.name}</b> · <a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`mailto:${o.email}`}>{o.email}</a></p>
+              <p className="ashop__addr">{o.address ? [o.address, o.landmark && `near ${o.landmark.replace(/^near\s+/i, '')}`, `${o.city} – ${o.pincode}`, o.state].filter(Boolean).join(', ') : o.location}</p>
+              {o.tracking ? <p className="tiny muted">Tracking: {o.tracking}</p> : null}
               <ul className="ashop__items">
                 {o.items.map((i, n) => <li key={n}>{i.name} · {i.size} · {rupees(i.price)} · <span className={i.ready ? 'is-fast' : ''}>{i.ready ? 'in stock' : 'made to order'}, {i.delivery}</span></li>)}
               </ul>
@@ -119,6 +133,22 @@ export default function AdminShop({ adminKey }) {
           ))}
         </ul>
       ) : stock ? <p className="muted">No orders yet.</p> : null}
+
+      {unconfirmed.length ? (
+        <details className="ashop__unconf">
+          <summary>Checkouts not confirmed ({unconfirmed.length}) · the customer reached payment but didn't tap “I've paid”</summary>
+          <p className="tiny muted">Usually they didn't pay. If a UPI payment arrived with one of these numbers in its note, mark it Paid and it becomes a normal order.</p>
+          <ul className="ashop__orders">
+            {unconfirmed.map((o) => (
+              <li key={o.id} className="ashop__order">
+                <div className="ashop__ohead"><b>{o.id}</b><span className="muted">{when(o.createdAt)}</span><span>{rupees(o.total)}</span></div>
+                <p><b>{o.name}</b> · <a href={`tel:${o.phone}`}>{o.phone}</a> · {o.items.map((i) => `${i.name} ${i.size}`).join(', ')}</p>
+                <div className="row-actions"><button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'paid')}>Payment received · Mark paid</button></div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       <div className="row-actions"><button type="button" className="btn btn--line" onClick={load} disabled={busy === 'load'}>{busy === 'load' ? 'Loading…' : 'Refresh orders'}</button></div>
 
       <h2 className="h-display h-2 admin__sub">Site report</h2>

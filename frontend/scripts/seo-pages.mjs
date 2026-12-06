@@ -93,7 +93,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script
 <header class="top"><a href="/" aria-label="WTFS – What The Fashions, home"><img src="/images/wtfs-logo.webp" alt="WTFS – What The Fashions" width="90" height="37"></a>
 <nav><a href="/${SEO.doom.slug}/">Doom</a><a href="/oversized-t-shirts/">Shop all</a></nav></header>`;
 
-const foot = `<footer>© ${new Date().getFullYear()} WTFS – What The Fashions · Original oversized graphic tees · <a href="/oversized-t-shirts/">All designs</a></footer></body></html>`;
+const foot = `<footer>© ${new Date().getFullYear()} WTFS – What The Fashions · Original oversized graphic tees · <a href="/oversized-t-shirts/">All designs</a> · <a href="/policies/">Policies</a></footer></body></html>`;
 
 const card = (d) => `<a class="card" href="/${SEO[d.sku].slug}/"><img src="${img(d, 1, true)}" alt="${esc(d.name)} oversized T-shirt, back print" width="480" height="600" loading="lazy"><b>${esc(d.name)}${d.flagship ? ' · Flagship' : ''}</b><span>${rupees(d.price)} <s>${rupees(d.mrp)}</s> · free shipping</span></a>`;
 
@@ -172,12 +172,51 @@ ${foot}`);
 ${foot}`);
 }
 
+// policies: shipping, payment, cancellation, refunds, privacy
+{
+  const url = `${SITE}/policies/`;
+  const sec = (h, ps) => `<h2>${h}</h2>${ps.map((x) => `<p class="lede" style="margin:0 0 12px;max-width:760px">${x}</p>`).join('')}`;
+  write('policies', `${head({ title: 'Shipping, Cancellation & Refund Policy | WTFS – What The Fashions', desc: 'WTFS policies: free shipping across India, delivery times, UPI payment, cancellation before dispatch with full refund, and no returns or exchanges after delivery.', url, image: SITE + img(DESIGNS[0], 1), ld: [crumbsLd([['Home', `${SITE}/`], ['Policies', url]])] })}
+<main>
+<p class="crumbs"><a href="/">Home</a> / Policies</p>
+<h1>Our policies</h1>
+<p class="lede" style="margin:14px 0 0;max-width:760px">Simple and clear. Last updated ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
+${sec('Shipping', [
+    'Shipping is free to every pincode in India.',
+    `Sizes we have in hand are dispatched quickly and usually arrive in ${READY}. Other sizes are printed for you and usually arrive in ${MADE}. The checkout shows the expected time for each size before you pay.`,
+    'Once your order ships, we email you the courier and tracking details.',
+    'Please give a complete address with the right pincode and a mobile number that is reachable. If a parcel comes back because the address was wrong or nobody accepted it, we will contact you to arrange a re-delivery.',
+  ])}
+${sec('Payment', [
+    'We take payment by UPI (Google Pay, PhonePe, Paytm or any UPI app) before dispatch. Each payment carries your order number in its note.',
+    'We confirm every payment by hand and email you when it is confirmed. Orders that are not paid within 24 hours are cancelled.',
+    'We never see or store your bank or card details; the payment happens in your UPI app.',
+  ])}
+${sec('Cancellation and refunds', [
+    'You can cancel your order any time <b>before it ships</b>. Message us on WhatsApp with your order number and we refund the full amount to the same UPI account within 5–7 working days.',
+    'If we have to cancel an order (for example, a size we cannot make), we refund you in full in the same way.',
+  ])}
+${sec('No returns or exchanges after delivery', [
+    '<b>Once an order has been delivered, it cannot be returned, exchanged or refunded.</b> Please check the size before you order; every design is an oversized fit.',
+    'Damaged or wrong item: if your parcel arrives damaged or with the wrong tee, message us on WhatsApp within 48 hours of delivery with photos (an unboxing video helps) and we will make it right.',
+  ])}
+${sec('Privacy', [
+    'At checkout we collect your name, mobile number, email and delivery address. We use them only to deliver your order and to contact you about it. We never sell or share them, except with the courier who delivers your parcel.',
+    'We count visits and the steps people take on the site anonymously, without cookies and without storing who you are.',
+  ])}
+${sec('Contact', [
+    `WhatsApp: <a href="https://wa.me/916383174213">+91 63831 74213</a> (questions, help, cancellations).`,
+  ])}
+</main>
+${foot}`);
+}
+
 // sitemap and robots
-const urls = ['/', '/oversized-t-shirts/', ...DESIGNS.map((d) => `/${SEO[d.sku].slug}/`)];
+const urls = ['/', '/oversized-t-shirts/', ...DESIGNS.map((d) => `/${SEO[d.sku].slug}/`), '/policies/'];
 writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map((u, i) => {
-  const d = i > 1 ? DESIGNS[i - 2] : DESIGNS[0];
+  const d = i > 1 && DESIGNS[i - 2] ? DESIGNS[i - 2] : DESIGNS[0];
   return `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod><priority>${i === 0 ? '1.0' : i === 2 ? '0.9' : '0.8'}</priority><image:image><image:loc>${SITE + img(d, 1)}</image:loc></image:image></url>`;
 }).join('\n')}
 </urlset>
@@ -199,6 +238,7 @@ ${DESIGNS.map((d) => `- [${SEO[d.sku].h1}](${SITE}/${SEO[d.sku].slug}/): ${rupee
 
 - [All oversized T-shirts](${SITE}/oversized-t-shirts/)
 - [Shop home and checkout](${SITE}/)
+- [Shipping, cancellation and refund policy](${SITE}/policies/)
 `);
 console.log(`seo: ${urls.length} pages, sitemap.xml, robots.txt, llms.txt for ${SITE}`);
 

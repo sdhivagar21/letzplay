@@ -1,5 +1,6 @@
-import { shop, readStock, cleanStock, json } from '../lib/shop.mjs';
+import { shop, readStock, cleanStock, delivery, json } from '../lib/shop.mjs';
 import { checkAdmin } from '../lib/guard.mjs';
+import { emailCustomer, mailReady } from '../lib/mail.mjs';
 import { sendReport } from '../lib/analytics.mjs';
 
 /* Admin only (x-admin-key header = ADMIN_KEY).
@@ -7,7 +8,9 @@ import { sendReport } from '../lib/analytics.mjs';
    POST { action: 'stock', stock }       -> sets the counts in hand
    POST { action: 'status', id, status } -> paid | shipped | cancelled
    Cancelling puts back the pieces the order took from stock. */
-const STATUSES = ['payment-check', 'paid', 'shipped', 'cancelled'];
+const STATUSES = ['awaiting-payment', 'payment-check', 'paid', 'shipped', 'cancelled'];
+// Orders made before stockTaken existed always took their stock.
+const took = (o) => (o.stockTaken === undefined ? o.status !== 'awaiting-payment' : o.stockTaken);
 
 const listOrders = async (s) => {
   const { blobs } = await s.list({ prefix: 'order/' });
@@ -32,27 +35,38 @@ export default async (req, context) => {
     }
     if (b.action === 'status') {
       if (!STATUSES.includes(b.status)) return json({ message: 'Unknown status' }, 400);
-      if (!/^AW-[0-9A-Z-]{4,24}$/.test(String(b.id || ''))) return json({ message: 'Order not found' }, 404);
+      if (!/^(AW|WT)-[0-9A-Z-]{4,24}$/.test(String(b.id || ''))) return json({ message: 'Order not found' }, 404);
       const key = `order/${b.id}`;
       const order = await s.get(key, { type: 'json' });
       if (!order) return json({ message: 'Order not found' }, 404);
       const stock = await readStock(s);
-      const wasCancelled = order.status === 'cancelled';
-      const nowCancelled = b.status === 'cancelled';
-      if (wasCancelled !== nowCancelled) {
-        // cancelling returns the pieces it took; un-cancelling takes them again if still there
-        for (const it of order.items) {
-          if (!it.ready) continue;
+      const before = order.status;
+      const holds = took(order);
+      const shouldHold = !['cancelled', 'awaiting-payment'].includes(b.status);
+      if (holds && !shouldHold) {
+        // cancelling gives back the pieces the order took
+        for (const it of order.items) if (it.ready) (stock[it.sku] ||= {})[it.size] = (stock[it.sku]?.[it.size] || 0) + 1;
+        order.stockTaken = false;
+      } else if (!holds && shouldHold) {
+        // paid without the customer confirming, or restored: take pieces that are still in hand
+        order.items = order.items.map((it) => {
           const have = stock[it.sku]?.[it.size] || 0;
-          if (nowCancelled) (stock[it.sku] ||= {})[it.size] = have + 1;
-          else if (have > 0) { stock[it.sku][it.size] = have - 1; if (!stock[it.sku][it.size]) delete stock[it.sku][it.size]; }
-        }
-        await s.setJSON('stock', stock);
+          if (have > 0) { stock[it.sku][it.size] = have - 1; if (!stock[it.sku][it.size]) delete stock[it.sku][it.size]; }
+          return { ...it, ready: have > 0, delivery: delivery(have > 0) };
+        });
+        order.stockTaken = true;
       }
+      if (holds !== order.stockTaken) await s.setJSON('stock', stock);
       order.status = b.status;
+      if (b.status === 'shipped' && typeof b.tracking === 'string') order.tracking = b.tracking.replace(/[\x00-\x1f\x7f<>]/g, ' ').trim().slice(0, 160);
       order.updatedAt = new Date().toISOString();
       await s.setJSON(key, order);
-      return json({ order, stock });
+      // tell the customer about real changes (not for orders they never confirmed)
+      let emailed = false;
+      if (before !== b.status && ['paid', 'shipped', 'cancelled'].includes(b.status) && !(b.status === 'cancelled' && before === 'awaiting-payment')) {
+        emailed = await emailCustomer(b.status, order);
+      }
+      return json({ order, stock, emailed, mail: mailReady() });
     }
     if (b.action === 'report') {
       // send the report now (a test copy; the 3-day schedule is not moved)

@@ -76,7 +76,8 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   const E = (k) => tot.e[k] || 0;
   const daySet = new Set(days);
   const inRange = orders.filter((o) => daySet.has(dayKey(0, Date.parse(o.createdAt))));
-  const live = inRange.filter((o) => o.status !== 'cancelled');
+  const live = inRange.filter((o) => o.status !== 'cancelled' && o.status !== 'awaiting-payment');
+  const unconfirmed = inRange.filter((o) => o.status === 'awaiting-payment').length;
   const paid = live.filter((o) => o.status === 'paid' || o.status === 'shipped');
   const revenue = live.reduce((n, o) => n + o.total, 0);
   const waiting = orders.filter((o) => o.status === 'payment-check').length;
@@ -119,6 +120,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   L.push(`- Best sellers: ${top(sold, 5).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`);
   L.push(`- Sizes sold: ${top(sizes).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`);
   L.push(`- Orders still waiting for a payment check (all time): ${waiting}`);
+  L.push(`- Checkouts started but "I've paid" not tapped: ${unconfirmed} (match these to any UPI payment by order number)`);
   L.push('');
   L.push('STOCK IN HAND NOW');
   for (const d of DESIGNS) {
@@ -156,11 +158,17 @@ export const sendReport = async ({ force = false } = {}) => {
   const stock = await shopStore.get('stock', { type: 'json' });
   const visits = await gs({ name: 'stats', consistency: 'strong' }).get('visits', { type: 'json' });
   const report = await buildReport({ days, orders, stock, visits });
-  // Own form "site-report"; the site's email alert sends it to the owner.
   const nice = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const body = new URLSearchParams({ 'form-name': 'site-report', period: `WTFS site report ${nice(days[0])} to ${nice(days[2])}`, report });
-  const r = await fetch(`${site}/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
-  if (!r.ok) return { sent: false, why: `form ${r.status}` };
+  const period = `WTFS site report ${nice(days[0])} to ${nice(days[2])}`;
+  // Gmail when it is set up (lands in the inbox); otherwise the "site-report" form's email alert.
+  const { mailReady, sendMail, OWNER } = await import('./mail.mjs');
+  let ok = false;
+  if (mailReady()) ok = await sendMail({ to: OWNER(), subject: period, lines: report.split(String.fromCharCode(10)) });
+  if (!ok) {
+    const body = new URLSearchParams({ 'form-name': 'site-report', period, report });
+    const r = await fetch(`${site}/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+    if (!r.ok) return { sent: false, why: `form ${r.status}` };
+  }
   if (!force) await a.setJSON('report/last', { day: today });
   return { sent: true, days, report };
 };

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import InterestForm from './InterestForm.jsx';
+import InterestForm, { readPending } from './InterestForm.jsx';
 import { closeCheckout } from '../context/PicksContext.jsx';
 import { track } from '../track.js';
 
@@ -18,6 +18,8 @@ export default function Checkout() {
     const onClose = () => setShown(false);
     window.addEventListener('aw-checkout-open', onOpen);
     window.addEventListener('aw-checkout-close', onClose);
+    // back from the UPI app (or a reload) with an order waiting to be confirmed: reopen it
+    if (readPending()?.order) onOpen();
     return () => { window.removeEventListener('aw-checkout-open', onOpen); window.removeEventListener('aw-checkout-close', onClose); };
   }, []);
 

@@ -8,7 +8,7 @@ const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 1
 export default async (req, context) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   if (!sameSite(req)) return new Response('Not allowed', { status: 403 });
-  if (!(await limit('visit', who(req, context), 3, 86400))) return Response.json({ ok: true });
+  if (!(await limit('visit', who(req, context), 40, 86400))) return Response.json({ ok: true });
   try {
     const store = getStore({ name: 'stats', consistency: 'strong' });
     const data = (await store.get('visits', { type: 'json' })) || { total: 0, days: {} };

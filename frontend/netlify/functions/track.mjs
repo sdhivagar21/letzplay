@@ -5,7 +5,7 @@ import { sameSite, limit, who, readBody } from '../lib/guard.mjs';
 export default async (req, context) => {
   if (req.method !== 'POST') return new Response(null, { status: 405 });
   if (!sameSite(req)) return new Response(null, { status: 403 });
-  if (!(await limit('track', who(req, context), 200, 600))) return new Response(null, { status: 429 });
+  if (!(await limit('track', who(req, context), 1500, 600))) return new Response(null, { status: 429 });
   try {
     const t = await readBody(req, 32000);
     if (t === null) return new Response(null, { status: 413 });
