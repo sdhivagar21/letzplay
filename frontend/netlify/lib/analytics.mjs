@@ -15,7 +15,6 @@ export const EVENTS = {
   'sec:rail': 'Reached the clothing rail',
   'sec:designs': 'Reached the designs showcase',
   'sec:shop-all': 'Reached Shop all',
-  'sec:try-on': 'Reached the try-on',
   'sec:contact': 'Reached the footer',
   view: 'Looked at a tee (flip / open detail)',
   size: 'Picked a size',
@@ -27,7 +26,6 @@ export const EVENTS = {
   search: 'Searched',
   filter: 'Used a category filter',
   whatsapp: 'Tapped WhatsApp',
-  tryon: 'Opened the try-on',
 };
 const PER_TEE = new Set(['view', 'size', 'add', 'buy']);
 const SKUS = new Set(DESIGNS.map((d) => d.sku));
@@ -99,7 +97,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   L.push(`- Came from: ${top(tot.src).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`);
   L.push('');
   L.push('HOW FAR PEOPLE GOT (share of visits)');
-  for (const k of ['sec:shop', 'sec:reels', 'sec:rail', 'sec:designs', 'sec:shop-all', 'sec:try-on', 'sec:contact']) L.push(`- ${EVENTS[k]}: ${E(k)} (${pct(E(k), sessions)})`);
+  for (const k of ['sec:shop', 'sec:reels', 'sec:rail', 'sec:designs', 'sec:shop-all', 'sec:contact']) L.push(`- ${EVENTS[k]}: ${E(k)} (${pct(E(k), sessions)})`);
   L.push('');
   L.push('BUYING STEPS');
   L.push(`- Picked a size: ${E('size')}`);
@@ -133,7 +131,6 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   L.push(`- Searches: ${E('search')}. Top: ${top(tot.q, 6).map(([k, v]) => `"${k}" ${v}`).join(', ') || '-'}`);
   L.push(`- Category filters used: ${E('filter')}`);
   L.push(`- Film sound turned on: ${E('sound')}`);
-  L.push(`- Try-on opened: ${E('tryon')}`);
   L.push(`- WhatsApp taps: ${E('whatsapp')}`);
   L.push('');
   L.push('Counts are anonymous. Admin page: /admin');

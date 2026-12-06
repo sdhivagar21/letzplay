@@ -22,10 +22,10 @@
 
 # Security headers on every page.
 #  - HTTPS only (HSTS), no framing (stops clickjacking), no MIME sniffing.
-#  - Content-Security-Policy: scripts only from this site and the pinned
-#    try-on libraries on cdn.jsdelivr.net; nothing else can run, so injected
-#    code (XSS) is refused by the browser. Forms only post back to this site.
-#  - Camera only for this site's own try-on; mic, location, payment APIs off.
+#  - Content-Security-Policy: scripts only from this site; nothing else can
+#    run, so injected code (XSS) is refused by the browser. The page only
+#    talks to this site. Forms only post back to this site.
+#  - Camera, mic, location and payment APIs are off.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -33,10 +33,10 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=()"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=()"
     Cross-Origin-Opener-Policy = "same-origin"
     X-Permitted-Cross-Domain-Policies = "none"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; worker-src 'none'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
 
 # The admin page is never indexed or cached.
 [[headers]]
