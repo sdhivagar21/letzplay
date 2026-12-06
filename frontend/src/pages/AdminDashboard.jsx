@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import AdminShop from './AdminShop.jsx';
 
 const KEY = 'lp-admin-key';
 const dayLabel = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -43,7 +44,7 @@ export default function AdminDashboard() {
             <input className="input" type="password" value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="current-password" autoFocus />
           </label>
           {message && <p className="alert" role="alert">{message}</p>}
-          <button type="submit" className="btn btn--solid">See visitors</button>
+          <button type="submit" className="btn btn--solid">Open admin</button>
         </form>
         <p className="admin__back"><Link className="textlink" to="/">Back to the site</Link></p>
       </main>
@@ -55,7 +56,9 @@ export default function AdminDashboard() {
 
   return (
     <main className="page page--narrow admin">
-      <h1 className="h-display h-1">Visitors</h1>
+      <h1 className="h-display h-1">Admin</h1>
+      {key && <AdminShop adminKey={key} />}
+      <h2 className="h-display h-2 admin__sub">Visitors</h2>
       {state === 'loading' && !data && <p className="muted">Loading…</p>}
       {state === 'error' && <p className="alert" role="alert">{message}</p>}
       {data && (
@@ -75,7 +78,7 @@ export default function AdminDashboard() {
               </li>
             ))}
           </ul>
-          <p className="tiny muted">One visit is counted per browser per day. Pre-order details arrive by email, not here.</p>
+          <p className="tiny muted">One visit is counted per browser per day. Each order also arrives by email.</p>
         </>
       )}
       <div className="row-actions admin__actions">

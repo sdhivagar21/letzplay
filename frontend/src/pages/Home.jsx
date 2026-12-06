@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ClothingRail from '../components/ClothingRail.jsx';
-import InterestForm from '../components/InterestForm.jsx';
+import ShopHero, { ShopTop } from '../components/ShopHero.jsx';
+import Reels from '../components/Reels.jsx';
+import Checkout from '../components/Checkout.jsx';
 import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { isLite } from '../perf.js';
-import { DESIGNS } from '../data/railProducts.js';
+import { DESIGNS, rupees } from '../data/railProducts.js';
+import { DeliveryNote, useInHand } from '../components/Delivery.jsx';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const SHOW_SIZES = '(max-width: 860px) 84vw, 500px';
@@ -41,6 +44,7 @@ const useSeen = (ref, margin = '0px 0px -18% 0px') => {
 // leans towards the mouse, next to its name and a row of sizes.
 function Showcase({ design, index, total }) {
   const { picks, pick, unpick } = usePicks();
+  const has = useInHand();
   const [front, setFront] = useState(false);       // starts on the back, where the artwork is
   const ref = useRef(null);
   const stage = useRef(null);
@@ -93,15 +97,17 @@ function Showcase({ design, index, total }) {
       <div className="show__info">
         <p className="show__index"><b>{pad2(index + 1)}</b> / {pad2(total)}</p>
         <h3 className="show__name">{design.name}</h3>
+        <p className="show__price"><b>{rupees(design.price)}</b> <s><span className="sr-only">Original price </span>{rupees(design.mrp)}</s> <span>Free shipping</span></p>
         <div className="show__sizes" role="group" aria-label={`Size for ${design.name}`}>
           {design.sizes.map((s) => (
-            <button key={s} type="button" className={`show__size ${s === picked ? 'is-active' : ''}`} aria-pressed={s === picked}
+            <button key={s} type="button" className={`show__size ${s === picked ? 'is-active' : ''} ${has(design.sku, s) ? 'has-stock' : ''}`} aria-pressed={s === picked}
                     onClick={() => (s === picked ? unpick(design.sku) : pick(design.sku, s))}>{s}</button>
           ))}
         </div>
+        <DeliveryNote design={design} size={picked} className="dnote--show" />
         <p className="show__state" aria-live="polite">
           {picked
-            ? <><span className="show__added">In your picks · {picked}</span><button type="button" onClick={() => unpick(design.sku)}>Remove</button></>
+            ? <><span className="show__added">In cart · {picked}</span><button type="button" onClick={() => unpick(design.sku)}>Remove</button></>
             : <span className="show__prompt">Select your size</span>}
         </p>
       </div>
@@ -124,8 +130,8 @@ function PickBar() {
   return (
     <button type="button" className="pickbar" onClick={() => goTo('preorder')}>
       <span key={count} className="pickbar__n">{count}</span>
-      <span>{count === 1 ? 'tee' : 'tees'} picked</span>
-      <b>Pre-order</b>
+      <span>in cart</span>
+      <b>Checkout</b>
     </button>
   );
 }
@@ -133,6 +139,9 @@ function PickBar() {
 export default function Home() {
   return (
     <main>
+      <ShopTop />
+      <ShopHero />
+      <Reels />
       <ClothingRail />
 
       <section className="drop" id="designs" aria-labelledby="drop-title">
@@ -149,7 +158,7 @@ export default function Home() {
         {DESIGNS.map((d, i) => <Showcase key={d.sku} design={d} index={i} total={DESIGNS.length} />)}
       </section>
 
-      <InterestForm />
+      <Checkout />
       <PickBar />
     </main>
   );

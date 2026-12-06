@@ -36,7 +36,14 @@ export function PicksProvider({ children }) {
 }
 
 // Smooth scroll to a section by id (instant when motion is reduced).
+// The checkout is a panel, not a place on the page: "preorder" opens it,
+// and going anywhere else on the page closes it first.
+export const openCheckout = () => window.dispatchEvent(new Event('aw-checkout-open'));
+export const closeCheckout = () => window.dispatchEvent(new Event('aw-checkout-close'));
+
 export const goTo = (id) => {
+  if (id === 'preorder') { openCheckout(); return; }
+  closeCheckout();
   const el = document.getElementById(id);
   if (!el) return;
   const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

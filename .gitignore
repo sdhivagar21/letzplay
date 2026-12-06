@@ -1,2 +1,5 @@
 # Local Netlify folder
 .netlify
+
+# built copy of the videos (the source files live in frontend/public/videos)
+frontend/dist/videos/reels/

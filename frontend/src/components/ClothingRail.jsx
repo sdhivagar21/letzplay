@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
-import { RAIL_ITEMS } from '../data/railProducts.js';
+import { RAIL_ITEMS, rupees } from '../data/railProducts.js';
+import { DeliveryNote, useInHand } from './Delivery.jsx';
 
-const STRIP = ['New drops weekly', 'Pre-order your size', 'Anime oversized tees'];
+const STRIP = ['New drops weekly', 'Oversized fit', 'Free shipping'];
 const SCROLL_QUERY = '(hover: none), (max-width: 820px)';
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -58,6 +59,7 @@ const RAIL_SIZES = '(max-width: 820px) 60vw, 26vw';
    ------------------------------------------------------------------ */
 function RailDetail({ items, index, setIndex, railRect, reduced, onClosed }) {
   const { picks, pick, unpick } = usePicks();
+  const has = useInHand();
   const [shown, setShown] = useState(false);
   const [dir, setDir] = useState(0);
   const [size, setSize] = useState('');
@@ -169,6 +171,7 @@ function RailDetail({ items, index, setIndex, railRect, reduced, onClosed }) {
           <p className="rdv__count" aria-live="polite">{pad2(index + 1)} / {pad2(total)}</p>
           <h3 className="rdv__name">{item.name}</h3>
           <p className="rdv__view">{item.view}</p>
+          <p className="rdv__price"><b>{rupees(item.product.price)}</b> <s aria-label={`was ${rupees(item.product.mrp)}`}>{rupees(item.product.mrp)}</s></p>
         </div>
 
         <div className="rdv__stage">
@@ -191,21 +194,22 @@ function RailDetail({ items, index, setIndex, railRect, reduced, onClosed }) {
             <legend>Size{size ? `: ${size}` : ''}</legend>
             <div className="rdv__size-row">
               {item.sizes.map((s) => (
-                <button key={s} type="button" className={`rdv__size ${s === size ? 'is-active' : ''}`} aria-pressed={s === size}
+                <button key={s} type="button" className={`rdv__size ${s === size ? 'is-active' : ''} ${has(item.product.sku, s) ? 'has-stock' : ''}`} aria-pressed={s === size}
                         onClick={() => { setSize(s); setNeedSize(false); }}>{s}</button>
               ))}
             </div>
             {needSize && !size && <p className="rdv__error" role="alert">Choose a size to continue.</p>}
+            <DeliveryNote design={item.product} size={size} />
           </fieldset>
           {isPicked ? (
             <>
-              <p className="rdv__added" role="status">Added to your picks · size {picked}</p>
-              <button type="button" className="rail-pill rail-pill--solid" onClick={() => close('preorder')}>Finish pre-order</button>
+              <p className="rdv__added" role="status">In your cart · size {picked}</p>
+              <button type="button" className="rail-pill rail-pill--solid" onClick={() => close('preorder')}>Go to checkout</button>
               <button type="button" className="rdv__link" onClick={() => unpick(sku)}>Remove this tee</button>
             </>
           ) : (
             <>
-              <button type="button" className="rail-pill rail-pill--solid" onClick={add}>{picked ? 'Change size' : 'Add to my picks'}</button>
+              <button type="button" className="rail-pill rail-pill--solid" onClick={add}>{picked ? 'Change size' : 'Add to cart'}</button>
             </>
           )}
         </div>
@@ -227,13 +231,13 @@ const INTRO_KEY = 'aw-intro-seen';
 const INTRO_LAYERS = ['arms', 'a', 'red', 'u', 'r', 'a2', 'wears', 'hook'];
 const INTRO_HOLD = 3700;   // ms from start until the logo flies to the header
 
-const shouldPlayIntro = () => {
+export const shouldPlayIntro = () => {
   if (typeof window === 'undefined') return false;
   try { if (window.sessionStorage.getItem(INTRO_KEY)) return false; } catch { /* storage blocked: still play */ }
   return !window.matchMedia?.(REDUCED_QUERY).matches;
 };
 
-function LogoIntro({ targetRef, onDone }) {
+export function LogoIntro({ targetRef, onDone }) {
   const rootRef = useRef(null);
   const boxRef = useRef(null);
   const state = useRef('load');            // load → play → fly → done
@@ -334,9 +338,6 @@ export default function ClothingRail({ items = RAIL_ITEMS }) {
   const trackRef = useRef(null);
   const sectionRef = useRef(null);
   const [away, setAway] = useState(false);       // scrolled out of view: looping animations pause
-  const [intro, setIntro] = useState(shouldPlayIntro);
-  const endIntro = useCallback(() => setIntro(false), []);
-  const logoRef = useRef(null);
   const itemRefs = useRef([]);
   const frame = useRef(0);
 
@@ -434,16 +435,7 @@ export default function ClothingRail({ items = RAIL_ITEMS }) {
         <span className="rail__floor" />
       </div>
       <div className="rail__inner" aria-hidden={isOpen || undefined}>
-        <div className="rail__top">
-          <a href="#designs">The drop</a>
-          {intro && <LogoIntro targetRef={logoRef} onDone={endIntro} />}
-          <span className={`rail__logo ${intro ? 'is-waiting' : ''}`}>
-            <img ref={logoRef} src="/images/aura-wears-logo.webp" alt="Aura Wears" width="900" height="368"
-                 onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = '/images/aura-wears-logo.png'; } }} />
-          </span>
-          <a href="#preorder">Pre-order</a>
-        </div>
-        <h1 className="sr-only">Aura Wears oversized tees. Pick your design and pre-order.</h1>
+        <h2 className="sr-only">Every design on the rail</h2>
 
         <div className="rail__stage">
           <div className="rail__bar" aria-hidden="true" />
@@ -479,7 +471,7 @@ export default function ClothingRail({ items = RAIL_ITEMS }) {
         </p>
 
         <div className="rail__cta">
-          <button type="button" className="rail-pill" tabIndex={isOpen ? -1 : 0} onClick={() => goTo(count ? 'preorder' : 'designs')}>Pre-order now</button>
+          <button type="button" className="rail-pill" tabIndex={isOpen ? -1 : 0} onClick={() => goTo(count ? 'preorder' : 'designs')}>Shop now</button>
         </div>
       </div>
 

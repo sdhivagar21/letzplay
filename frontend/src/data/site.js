@@ -4,11 +4,19 @@
    ------------------------------------------------------------------ */
 export const CONTACT = {
   instagram: '',   // e.g. 'https://www.instagram.com/yourhandle'
-  whatsapp: '',    // e.g. '919876543210' (country code + number, digits only)
+  whatsapp: '916383174213', // for enquiries and help only, e.g. '919876543210' (country code + number, digits only)
   email: '',       // e.g. 'hello@example.com'
 };
 
 export const hasContact = Object.values(CONTACT).some(Boolean);
+
+// Where customers pay (GPay / any UPI app). The checkout shows a QR code
+// and a "pay with UPI app" button for the exact total.
+// Leave id empty and checkout says payment is being set up.
+export const UPI = {
+  id: 'sdhivagar21-2@okaxis', // your UPI ID, e.g. 'aurawears@okaxis'
+  name: 'Aura Wears',  // name shown in the customer's UPI app
+};
 
 // Name of the Netlify form that receives pre-order interest.
 // It must match the hidden form in index.html.

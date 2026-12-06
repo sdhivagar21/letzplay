@@ -1,0 +1,119 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { DESIGNS, rupees } from '../data/railProducts.js';
+import { READY, MADE } from '../data/stock.js';
+
+const STATUS = {
+  'payment-check': 'Check payment',
+  paid: 'Paid',
+  shipped: 'Shipped',
+  cancelled: 'Cancelled',
+};
+const when = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+/* Admin: stock in hand (editable) and orders (check the UPI payment,
+   then mark Paid / Shipped, or Cancel, which puts the stock back). */
+export default function AdminShop({ adminKey }) {
+  const [stock, setStock] = useState(null);
+  const [draft, setDraft] = useState({});
+  const [orders, setOrders] = useState([]);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState('');
+
+  const call = useCallback(async (method, body) => {
+    const res = await fetch('/.netlify/functions/shop-admin', {
+      method, headers: { 'x-admin-key': adminKey, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'Request failed');
+    return data;
+  }, [adminKey]);
+
+  const load = useCallback(async () => {
+    setBusy('load'); setMsg('');
+    try {
+      const d = await call('GET');
+      setStock(d.stock); setDraft(JSON.parse(JSON.stringify(d.stock))); setOrders(d.orders || []);
+    } catch (e) { setMsg(e.message === 'Request failed' ? 'Shop data only loads on the live site.' : e.message); }
+    finally { setBusy(''); }
+  }, [call]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const setCount = (sku, size, v) => {
+    const n = Math.max(0, Math.min(999, Math.floor(Number(v) || 0)));
+    setDraft((d) => ({ ...d, [sku]: { ...(d[sku] || {}), [size]: n } }));
+  };
+  const saveStock = async () => {
+    setBusy('stock'); setMsg('');
+    try { const d = await call('POST', { action: 'stock', stock: draft }); setStock(d.stock); setDraft(JSON.parse(JSON.stringify(d.stock))); setMsg('Stock saved. The site shows it straight away.'); }
+    catch (e) { setMsg(e.message); } finally { setBusy(''); }
+  };
+  const setStatus = async (id, status) => {
+    if (status === 'cancelled' && !window.confirm(`Cancel order ${id}? Pieces it took from stock go back.`)) return;
+    setBusy(id); setMsg('');
+    try {
+      const d = await call('POST', { action: 'status', id, status });
+      setOrders((list) => list.map((o) => (o.id === id ? d.order : o)));
+      setStock(d.stock); setDraft(JSON.parse(JSON.stringify(d.stock)));
+    } catch (e) { setMsg(e.message); } finally { setBusy(''); }
+  };
+
+  const dirty = stock && JSON.stringify(draft) !== JSON.stringify(stock);
+  const waiting = orders.filter((o) => o.status === 'payment-check').length;
+
+  return (
+    <div className="ashop">
+      <h2 className="h-display h-2 admin__sub">Stock in hand</h2>
+      <p className="tiny muted">Sizes with 1 or more ship in {READY}. Sizes at 0 are made to order: {MADE}. Orders lower these numbers by themselves.</p>
+      {stock ? (
+        <>
+          <div className="ashop__table" role="table" aria-label="Stock in hand">
+            <div className="ashop__row ashop__row--head" role="row"><span role="columnheader">Design</span>{DESIGNS[0].sizes.map((s) => <span key={s} role="columnheader">{s}</span>)}</div>
+            {DESIGNS.map((d) => (
+              <div className="ashop__row" role="row" key={d.sku}>
+                <span role="rowheader">{d.name}</span>
+                {d.sizes.map((s) => (
+                  <span role="cell" key={s}>
+                    <input type="number" min="0" max="999" inputMode="numeric" aria-label={`${d.name} ${s}`} className={(draft[d.sku]?.[s] || 0) > 0 ? 'is-in' : ''}
+                           value={draft[d.sku]?.[s] || 0} onChange={(e) => setCount(d.sku, s, e.target.value)} />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="row-actions">
+            <button type="button" className="btn btn--solid" onClick={saveStock} disabled={!dirty || busy === 'stock'}>{busy === 'stock' ? 'Saving…' : 'Save stock'}</button>
+            {dirty && <button type="button" className="btn btn--text" onClick={() => setDraft(JSON.parse(JSON.stringify(stock)))}>Undo changes</button>}
+          </div>
+        </>
+      ) : busy === 'load' ? <p className="muted">Loading…</p> : null}
+
+      <h2 className="h-display h-2 admin__sub">Orders {waiting ? <span className="ashop__badge">{waiting} to check</span> : null}</h2>
+      <p className="tiny muted">Open your UPI app, find a payment of the same amount from around the order time, then mark the order Paid. Cancel if no payment arrived.</p>
+      {msg && <p className="note" role="status">{msg}</p>}
+      {orders.length ? (
+        <ul className="ashop__orders">
+          {orders.map((o) => (
+            <li key={o.id} className={`ashop__order is-${o.status}`}>
+              <div className="ashop__ohead">
+                <b>{o.id}</b><span className="ashop__status">{STATUS[o.status] || o.status}</span><span className="muted">{when(o.createdAt)}</span>
+              </div>
+              <p><b>{o.name}</b> · <a href={`tel:${o.phone}`}>{o.phone}</a> · <a href={`mailto:${o.email}`}>{o.email}</a> · {o.location}</p>
+              <ul className="ashop__items">
+                {o.items.map((i, n) => <li key={n}>{i.name} · {i.size} · {rupees(i.price)} · <span className={i.ready ? 'is-fast' : ''}>{i.ready ? 'in stock' : 'made to order'}, {i.delivery}</span></li>)}
+              </ul>
+              <p className="ashop__pay">Total <b>{rupees(o.total)}</b> · paid by UPI{o.utr ? <> · UTR <b className="ashop__utr">{o.utr}</b></> : null}</p>
+              <div className="row-actions">
+                {o.status === 'payment-check' && <button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'paid')}>Payment received · Mark paid</button>}
+                {o.status === 'paid' && <button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'shipped')}>Mark shipped</button>}
+                {o.status !== 'cancelled' && o.status !== 'shipped' && <button type="button" className="btn btn--text" disabled={busy === o.id} onClick={() => setStatus(o.id, 'cancelled')}>Cancel order</button>}
+                {o.status === 'cancelled' && <button type="button" className="btn btn--text" disabled={busy === o.id} onClick={() => setStatus(o.id, 'payment-check')}>Restore order</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : stock ? <p className="muted">No orders yet.</p> : null}
+      <div className="row-actions"><button type="button" className="btn btn--line" onClick={load} disabled={busy === 'load'}>{busy === 'load' ? 'Loading…' : 'Refresh orders'}</button></div>
+    </div>
+  );
+}

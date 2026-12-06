@@ -1,0 +1,203 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { usePicks, goTo } from '../context/PicksContext.jsx';
+import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
+import { HERO_DESIGNS, PRICE, MRP, rupees } from '../data/railProducts.js';
+import { hasContact } from '../data/site.js';
+import { DeliveryNote, useInHand } from './Delivery.jsx';
+
+const OFF = Math.round((1 - PRICE / MRP) * 100);
+const CARD_SIZES = '(max-width: 720px) 92vw, (max-width: 1100px) 31vw, 400px';
+
+// Links scroll inside the page (the header stays on screen while they do).
+const jump = (id) => (e) => { e.preventDefault(); goTo(id); };
+
+/* ------------------------------------------------------------------
+   Header logo that draws itself when the page opens, in place:
+   the dot grows into a ball, the ball becomes the hanger hook, the
+   hanger and the A appear, the red slash cuts in, U-R-A and WEARS
+   follow. It uses the same layers as the old full-screen intro
+   (/images/logo-anim/, all cut from one 1276 x 522 box).
+   Reduced motion: the finished logo shows straight away.
+   ------------------------------------------------------------------ */
+const LOGO_LAYERS = ['arms', 'a', 'red', 'u', 'r', 'a2', 'wears', 'hook'];
+const LOGO_RUN = 3600;   // ms until the animation has finished
+
+function HeaderLogo() {
+  const [phase, setPhase] = useState(() => (
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'done' : 'load'
+  ));
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    if (phase !== 'load') return undefined;
+    let live = true;
+    let timer = 0;
+    // Start only once every layer is decoded, so no part pops in late.
+    const giveUp = setTimeout(() => { if (live) setPhase('done'); }, 2500);
+    const imgs = [...(boxRef.current?.querySelectorAll('img.intro__layer') || [])];
+    Promise.all(imgs.map((img) => (img.decode ? img.decode() : Promise.resolve())))
+      .then(() => {
+        if (!live) return;
+        clearTimeout(giveUp);
+        setPhase('go');
+        timer = setTimeout(() => { if (live) setPhase('done'); }, LOGO_RUN);
+      })
+      .catch(() => { if (live) setPhase('done'); });
+    return () => { live = false; clearTimeout(giveUp); clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <span className={`hlogo is-${phase}`} ref={boxRef}>
+      <img className="hlogo__final" src="/images/aura-wears-logo.webp" alt="" width="900" height="368"
+           onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = '/images/aura-wears-logo.png'; } }} />
+      {phase !== 'done' && (
+        <span className="hlogo__box" aria-hidden="true">
+          <span className="intro__ball" />
+          {LOGO_LAYERS.map((k) => (
+            <img key={k} className={`intro__layer intro__layer--${k}`} src={`/images/logo-anim/${k}.webp`}
+                 alt="" width="1276" height="522" draggable="false" />
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------
+   Announcement bar + header. The header sticks to the top of the
+   page so the cart count is always in reach. The cart is the same
+   list as "your picks"; it opens the order form.
+   ------------------------------------------------------------------ */
+export function ShopTop() {
+  const { count } = usePicks();
+  const contact = hasContact ? 'contact' : 'preorder';
+
+  return (
+    <>
+      <p className="announce">
+        <span>Opening offer</span><i aria-hidden="true" /><span>{rupees(PRICE)}</span><i aria-hidden="true" /><span>Free shipping</span>
+      </p>
+      <header className="shead">
+        <a className="shead__logo" href="#shop" onClick={jump('shop')} aria-label="Aura Wears, back to the top">
+          <HeaderLogo />
+        </a>
+        <nav className="shead__nav" aria-label="Main">
+          <a href="#shop" onClick={jump('shop')}>Shop</a>
+          <a href="#about" onClick={jump('about')}>About</a>
+          <a href={`#${contact}`} onClick={jump(contact)}>Contact</a>
+        </nav>
+        <a className="shead__cart" href="#preorder" onClick={jump('preorder')}
+           aria-label={count ? `Cart, ${count} ${count === 1 ? 'item' : 'items'}. Go to checkout` : 'Cart is empty'}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M5 8h14l-1.200 12.200a1 1 0 0 1-1 .800H7.200a1 1 0 0 1-1-.800L5 8Z" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinejoin="round" />
+            <path d="M9 8V6.500a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" />
+          </svg>
+          <span key={count} className={`shead__count ${count ? 'is-on' : ''}`} aria-hidden="true">{count}</span>
+        </a>
+      </header>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------
+   One product card: picture (back print first, front on tap),
+   name, prices, sizes, Buy now and Add to cart.
+   ------------------------------------------------------------------ */
+function HeroCard({ design, index }) {
+  const { picks, pick } = usePicks();
+  const inCart = picks[design.sku] || '';
+  const [size, setSize] = useState(inCart);
+  const [needSize, setNeedSize] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [front, setFront] = useState(false);   // starts on the back print
+  const timer = useRef(0);
+  const errId = `size-err-${design.sku}`;
+  const has = useInHand();
+
+  // Stay in step when the size is changed from somewhere else on the page.
+  useEffect(() => { if (inCart) setSize(inCart); }, [inCart]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const choose = (s) => { setSize(s); setNeedSize(false); setAdded(false); };
+  const put = () => {
+    if (!size) { setNeedSize(true); return false; }
+    pick(design.sku, size);
+    return true;
+  };
+  const addToCart = () => {
+    if (!put()) return;
+    setAdded(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAdded(false), 1800);
+  };
+  const buyNow = () => { if (put()) goTo('preorder'); };
+
+  const label = added ? 'Added' : inCart && inCart === size ? 'In cart' : 'Add to cart';
+
+  return (
+    <article className={`pcard ${inCart ? 'is-in' : ''}`} style={{ '--i': index }} id={`card-${design.sku}`}>
+      <div className="pcard__media">
+        <span className="pcard__badge">Free shipping</span>
+        {/* tap the tee to flip it over: back print first, then the front */}
+        <button type="button" className={`pcard__flip ${front ? '' : 'is-back'}`} onClick={() => setFront((v) => !v)}
+                aria-label={`${design.name} oversized tee, showing the ${front ? 'front' : 'back'}. Tap to see the ${front ? 'back' : 'front'}`}>
+          {[0, 1].map((i) => (
+            <img key={i} className={`pcard__img pcard__img--${i ? 'back' : 'front'}`}
+                 src={imgSrc(design.images[i])} srcSet={teeSrcSet(design.images[i])} sizes={CARD_SIZES}
+                 onError={imgFallback(design.images[i])} alt=""
+                 loading="eager" fetchpriority={i === 1 && index === 0 ? 'high' : undefined}
+                 decoding="async" width="760" height="950" draggable="false" />
+          ))}
+        </button>
+        <div className="pcard__views" role="group" aria-label={`${design.name}: show`}>
+          <button type="button" className={front ? 'is-on' : ''} aria-pressed={front} onClick={() => setFront(true)}>Front</button>
+          <button type="button" className={front ? '' : 'is-on'} aria-pressed={!front} onClick={() => setFront(false)}>Back</button>
+        </div>
+      </div>
+
+      <div className="pcard__body">
+        <h3 className="pcard__name">{design.name}</h3>
+        <p className="pcard__price">
+          <b>{rupees(design.price)}</b>
+          <s><span className="sr-only">Original price </span>{rupees(design.mrp)}</s>
+          <span className="pcard__off">{OFF}% off</span>
+        </p>
+
+        <fieldset className={`pcard__sizes ${needSize ? 'is-missing' : ''}`} aria-describedby={needSize ? errId : undefined}>
+          <legend>Size{size ? `: ${size}` : ''}</legend>
+          <div className="pcard__size-row">
+            {design.sizes.map((s) => (
+              <button key={s} type="button" className={`pcard__size ${s === size ? 'is-active' : ''} ${has(design.sku, s) ? 'has-stock' : ''}`} aria-pressed={s === size} onClick={() => choose(s)}>{s}</button>
+            ))}
+          </div>
+          {needSize && <p className="pcard__error" id={errId} role="alert">Select a size first.</p>}
+          <DeliveryNote design={design} size={size} />
+        </fieldset>
+
+        <div className="pcard__actions">
+          <button type="button" className="pcard__buy" onClick={buyNow}>Buy now</button>
+          <button type="button" className={`pcard__add ${added ? 'is-added' : ''}`} onClick={addToCart} aria-live="polite">
+            {added && <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+            {label}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// The top of the home page: headline and the three designs on sale.
+export default function ShopHero() {
+  return (
+    <section className="shero" id="shop" aria-labelledby="shero-title">
+      <div className="shero__head">
+        <h1 className="shero__title" id="shero-title">Not made to <span>blend in.</span></h1>
+        <p className="shero__lede">Original designs. Oversized comfort. Wear your identity.</p>
+      </div>
+      <div className="shero__grid">
+        {HERO_DESIGNS.map((d, i) => <HeroCard key={d.sku} design={d} index={i} />)}
+      </div>
+    </section>
+  );
+}
