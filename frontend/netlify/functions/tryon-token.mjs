@@ -67,7 +67,7 @@ export default async (req, context) => {
         allowedModels: ['lucy-vton-latest', 'lucy-vton-3.6'],
         allowedOrigins: [site],
         constraints: { realtime: { maxSessionDuration: seconds } },
-        metadata: { site: 'aura-wears' },
+        metadata: { site: 'wtfs' },
       }),
     });
     if (!res.ok) {

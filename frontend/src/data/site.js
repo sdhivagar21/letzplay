@@ -14,8 +14,8 @@ export const hasContact = Object.values(CONTACT).some(Boolean);
 // and a "pay with UPI app" button for the exact total.
 // Leave id empty and checkout says payment is being set up.
 export const UPI = {
-  id: 'sdhivagar21-2@okaxis', // your UPI ID, e.g. 'aurawears@okaxis'
-  name: 'Aura Wears',  // name shown in the customer's UPI app
+  id: 'sdhivagar21-2@okaxis', // your UPI ID, e.g. 'wtfs@okaxis'
+  name: 'WTFS',  // name shown in the customer's UPI app
 };
 
 // Name of the Netlify form that receives pre-order interest.

@@ -132,7 +132,7 @@ function Showcase({ design, index, total, onTry, dragTees }) {
    ------------------------------------------------------------------ */
 const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
 const POSE_MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-const LOGO = '/images/aura-wears-logo.webp';
+const LOGO = '/images/wtfs-logo.webp';
 
 // Where the wearer's shoulders sit on the tee pictures (fractions of the picture).
 const TEE_SHOULDER_Y = 0.125;          // shoulder line, down from the top
@@ -452,7 +452,7 @@ function TryOn({ sku, onSku, onLive }) {
   }, [stop]);
 
   const savePhoto = () => {
-    if (canvasRef.current) shareCanvas(canvasRef.current, `aura-wears-${design.sku}.jpg`, `Aura Wears · ${design.name}`);
+    if (canvasRef.current) shareCanvas(canvasRef.current, `wtfs-${design.sku}.jpg`, `WTFS · ${design.name}`);
   };
 
   const showing = mode === 'live' || mode === 'photo';
@@ -535,7 +535,7 @@ function TryOn({ sku, onSku, onLive }) {
             <p className="show__state" aria-live="polite">
               {picked
                 ? <><span className="show__added">In your picks · {picked}</span><button type="button" onClick={() => unpick(design.sku)}>Remove</button></>
-                : <span className="show__prompt">Pick a size to pre-order</span>}
+                : <span className="show__prompt">Pick a size to order</span>}
             </p>
           </div>
 
@@ -918,7 +918,7 @@ function LiveTryOn({ request, onClose, onFallback }) {
       ctx.globalAlpha = 0.92;
       ctx.drawImage(lg, c.width - w - c.width * 0.04, c.height - w * (lg.naturalHeight / lg.naturalWidth) - c.height * 0.03, w, w * (lg.naturalHeight / lg.naturalWidth));
     } catch { /* photo without the logo */ }
-    shareCanvas(c, `aura-wears-${garment.custom ? 'try-on' : design.sku}.jpg`, `Aura Wears · ${garment.custom ? 'Try-on' : design.name}`);
+    shareCanvas(c, `wtfs-${garment.custom ? 'try-on' : design.sku}.jpg`, `WTFS · ${garment.custom ? 'Try-on' : design.name}`);
   };
 
   const busy = phase === 'camera' || phase === 'connecting';
@@ -1004,7 +1004,7 @@ function LiveTryOn({ request, onClose, onFallback }) {
 
         {!garment.custom && (
           <div className="lv__size">
-            <p><b>{design.name}</b>{picked ? <span> · In your picks · {picked}</span> : <span> · pick a size to pre-order</span>}</p>
+            <p><b>{design.name}</b>{picked ? <span> · In your picks · {picked}</span> : <span> · pick a size to order</span>}</p>
             <div className="lv__sizes" role="group" aria-label={`Size for ${design.name}`}>
               {design.sizes.map((s) => (
                 <button key={s} type="button" className={s === picked ? 'is-active' : ''} aria-pressed={s === picked}
@@ -1013,7 +1013,7 @@ function LiveTryOn({ request, onClose, onFallback }) {
             </div>
           </div>
         )}
-        <p className="lv__legal">AI by Decart. Your camera video goes to Decart to draw the tee on you; Aura Wears doesn’t record it. Up to a minute per try-on.</p>
+        <p className="lv__legal">AI by Decart. Your camera video goes to Decart to draw the tee on you; WTFS doesn’t record it. Up to a minute per try-on.</p>
       </div>
     </div>,
     document.body,

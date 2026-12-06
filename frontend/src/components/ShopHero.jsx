@@ -19,7 +19,7 @@ const jump = (id) => (e) => { e.preventDefault(); goTo(id); };
    the dot grows into a ball, the ball becomes the hanger hook, the
    hanger and the A appear, the red slash cuts in, U-R-A and WEARS
    follow. It uses the same layers as the old full-screen intro
-   (/images/logo-anim/, all cut from one 1276 x 522 box).
+   (/images/logo-wtfs/, all cut from one 1276 x 522 box).
    Reduced motion: the finished logo shows straight away.
    ------------------------------------------------------------------ */
 const LOGO_LAYERS = ['arms', 'a', 'red', 'u', 'r', 'a2', 'wears', 'hook'];
@@ -52,13 +52,13 @@ function HeaderLogo() {
 
   return (
     <span className={`hlogo is-${phase}`} ref={boxRef}>
-      <img className="hlogo__final" src="/images/aura-wears-logo.webp" alt="" width="900" height="368"
-           onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = '/images/aura-wears-logo.png'; } }} />
+      <img className="hlogo__final" src="/images/wtfs-logo.webp" alt="" width="900" height="368"
+           onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = '/images/wtfs-logo.png'; } }} />
       {phase !== 'done' && (
         <span className="hlogo__box" aria-hidden="true">
           <span className="intro__ball" />
           {LOGO_LAYERS.map((k) => (
-            <img key={k} className={`intro__layer intro__layer--${k}`} src={`/images/logo-anim/${k}.webp`}
+            <img key={k} className={`intro__layer intro__layer--${k}`} src={`/images/logo-wtfs/${k}.webp`}
                  alt="" width="1276" height="522" draggable="false" />
           ))}
         </span>
@@ -103,7 +103,7 @@ export function ShopTop() {
         <span>Opening offer</span><i aria-hidden="true" /><span>{rupees(PRICE)}</span><i aria-hidden="true" /><span>Free shipping</span>
       </p>
       <header className="shead">
-        <a className="shead__logo" href="#shop" onClick={jump('shop')} aria-label="Aura Wears, back to the top">
+        <a className="shead__logo" href="#shop" onClick={jump('shop')} aria-label="WTFS, back to the top">
           <HeaderLogo />
         </a>
         <nav className="shead__nav" aria-label="Main">

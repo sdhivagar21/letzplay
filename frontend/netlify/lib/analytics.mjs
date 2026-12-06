@@ -89,7 +89,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   const sessions = E('session');
 
   const L = [];
-  L.push(`AURA WEARS - SITE REPORT`);
+  L.push(`WTFS (WHAT THE FASHIONS) - SITE REPORT`);
   L.push(`${days[0]} to ${days[days.length - 1]} (${days.length} days)`);
   L.push('');
   L.push('VISITORS');
@@ -161,7 +161,7 @@ export const sendReport = async ({ force = false } = {}) => {
   const report = await buildReport({ days, orders, stock, visits });
   // Own form "site-report"; the site's email alert sends it to the owner.
   const nice = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const body = new URLSearchParams({ 'form-name': 'site-report', period: `Aura Wears site report ${nice(days[0])} to ${nice(days[2])}`, report });
+  const body = new URLSearchParams({ 'form-name': 'site-report', period: `WTFS site report ${nice(days[0])} to ${nice(days[2])}`, report });
   const r = await fetch(`${site}/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
   if (!r.ok) return { sent: false, why: `form ${r.status}` };
   if (!force) await a.setJSON('report/last', { day: today });

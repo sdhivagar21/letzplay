@@ -73,7 +73,7 @@ export default function InterestForm() {
   const [sent, setSent] = useState(null);
   const formRef = useRef(null);
   const total = list.reduce((n, p) => n + p.design.price, 0);
-  const payNote = 'Aura Wears order';
+  const payNote = 'WTFS order';
 
   const set = (k) => (e) => {
     const v = e.target.value;

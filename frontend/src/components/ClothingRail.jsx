@@ -225,8 +225,8 @@ function RailDetail({ items, index, setIndex, railRect, reduced, onClosed }) {
    hanger draws out, the A rises, the red slash cuts in, the mark
    slides left while U-R-A come in, WEARS opens out, then the logo
    flies into its place at the top of the rail.
-   Each part of the logo is its own layer in /images/logo-anim/
-   (all cut from the same 1276 x 522 box as aura-wears-logo).
+   Each part of the logo is its own layer in /images/logo-wtfs/
+   (all cut from the same 1276 x 522 box as wtfs-logo).
    ------------------------------------------------------------------ */
 const INTRO_KEY = 'aw-intro-seen';
 const INTRO_LAYERS = ['arms', 'a', 'red', 'u', 'r', 'a2', 'wears', 'hook'];
@@ -315,7 +315,7 @@ export function LogoIntro({ targetRef, onDone }) {
       <div className="intro__box" ref={boxRef} aria-hidden="true">
         <span className="intro__ball" />
         {INTRO_LAYERS.map((k) => (
-          <img key={k} className={`intro__layer intro__layer--${k}`} src={`/images/logo-anim/${k}.webp`}
+          <img key={k} className={`intro__layer intro__layer--${k}`} src={`/images/logo-wtfs/${k}.webp`}
                alt="" width="1276" height="522" draggable="false" />
         ))}
       </div>

@@ -81,7 +81,7 @@ const head = ({ title, desc, url, image, ld }) => `<!doctype html>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="product"><meta property="og:site_name" content="Aura Wears">
+<meta property="og:type" content="product"><meta property="og:site_name" content="WTFS – What The Fashions">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
@@ -90,10 +90,10 @@ const head = ({ title, desc, url, image, ld }) => `<!doctype html>
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head><body>
 <p class="offer">Opening offer ₹599 · Free shipping across India</p>
-<header class="top"><a href="/" aria-label="Aura Wears home"><img src="/images/aura-wears-logo.webp" alt="Aura Wears" width="90" height="37"></a>
+<header class="top"><a href="/" aria-label="WTFS – What The Fashions, home"><img src="/images/wtfs-logo.webp" alt="WTFS – What The Fashions" width="90" height="37"></a>
 <nav><a href="/${SEO.doom.slug}/">Doom</a><a href="/oversized-t-shirts/">Shop all</a></nav></header>`;
 
-const foot = `<footer>© ${new Date().getFullYear()} Aura Wears · Original oversized graphic tees · <a href="/oversized-t-shirts/">All designs</a></footer></body></html>`;
+const foot = `<footer>© ${new Date().getFullYear()} WTFS – What The Fashions · Original oversized graphic tees · <a href="/oversized-t-shirts/">All designs</a></footer></body></html>`;
 
 const card = (d) => `<a class="card" href="/${SEO[d.sku].slug}/"><img src="${img(d, 1, true)}" alt="${esc(d.name)} oversized T-shirt, back print" width="480" height="600" loading="lazy"><b>${esc(d.name)}${d.flagship ? ' · Flagship' : ''}</b><span>${rupees(d.price)} <s>${rupees(d.mrp)}</s> · free shipping</span></a>`;
 
@@ -110,7 +110,7 @@ const faq = (d) => {
 
 const productLd = (d, url) => ({
   '@context': 'https://schema.org', '@type': 'Product',
-  name: `${d.name} oversized T-shirt`, description: SEO[d.sku].lede, brand: { '@type': 'Brand', name: 'Aura Wears' },
+  name: `${d.name} oversized T-shirt`, description: SEO[d.sku].lede, brand: { '@type': 'Brand', name: 'WTFS', alternateName: 'What The Fashions' },
   color: d.color, category: 'Apparel > Shirts & Tops > T-Shirts', size: d.sizes,
   image: [SITE + img(d, 1), SITE + img(d, 0)], url,
   offers: {
@@ -126,11 +126,11 @@ const write = (dir, html) => { const d = new URL(`${dir}/`, OUT); mkdirSync(d, {
 for (const d of DESIGNS) {
   const s = SEO[d.sku];
   const url = `${SITE}/${s.slug}/`;
-  const desc = `${d.name} oversized T-shirt by Aura Wears. ${rupees(d.price)} (was ${rupees(d.mrp)}), free shipping across India, sizes ${d.sizes[0]}–${d.sizes[d.sizes.length - 1]}. Pay by UPI.`;
+  const desc = `${d.name} oversized T-shirt by WTFS. ${rupees(d.price)} (was ${rupees(d.mrp)}), free shipping across India, sizes ${d.sizes[0]}–${d.sizes[d.sizes.length - 1]}. Pay by UPI.`;
   const f = faq(d);
   const others = DESIGNS.filter((x) => x.sku !== d.sku);
   const off = Math.round((1 - d.price / d.mrp) * 100);
-  write(s.slug, `${head({ title: `${s.title} | Aura Wears`, desc, url, image: SITE + img(d, 1), ld: [productLd(d, url), crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', `${SITE}/oversized-t-shirts/`], [d.name, url]]), f.ld] })}
+  write(s.slug, `${head({ title: `${s.title} | WTFS`, desc, url, image: SITE + img(d, 1), ld: [productLd(d, url), crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', `${SITE}/oversized-t-shirts/`], [d.name, url]]), f.ld] })}
 <main>
 <p class="crumbs"><a href="/">Home</a> / <a href="/oversized-t-shirts/">Oversized T-shirts</a> / ${esc(d.name)}</p>
 <article class="prod">
@@ -162,7 +162,7 @@ ${foot}`);
 {
   const url = `${SITE}/oversized-t-shirts/`;
   const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: DESIGNS.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${SEO[d.sku].slug}/`, name: `${d.name} oversized T-shirt` })) };
-  write('oversized-t-shirts', `${head({ title: 'Oversized Graphic T-Shirts in India | Doom, Thalapathy, Virat Kohli | Aura Wears', desc: 'Oversized graphic T-shirts by Aura Wears: Doom, Thalapathy Vijay, Virat Kohli, anime and GTA designs. ₹599 opening offer, free shipping across India, pay by UPI.', url, image: SITE + img(DESIGNS[0], 1), ld: [list, crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', url]])] })}
+  write('oversized-t-shirts', `${head({ title: 'Oversized Graphic T-Shirts in India | Doom, Thalapathy, Virat Kohli | WTFS', desc: 'Oversized graphic T-shirts by WTFS: Doom, Thalapathy Vijay, Virat Kohli, anime and GTA designs. ₹599 opening offer, free shipping across India, pay by UPI.', url, image: SITE + img(DESIGNS[0], 1), ld: [list, crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', url]])] })}
 <main>
 <p class="crumbs"><a href="/">Home</a> / Oversized T-shirts</p>
 <h1>Oversized graphic T-shirts</h1>
@@ -187,9 +187,9 @@ const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User',
 writeFileSync(new URL('robots.txt', OUT), `${bots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin`).join('\n\n')}\n\nUser-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /.netlify/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // llms.txt: a plain summary of the shop for AI assistants (llmstxt.org).
-writeFileSync(new URL('llms.txt', OUT), `# Aura Wears
+writeFileSync(new URL('llms.txt', OUT), `# WTFS – What The Fashions
 
-> Aura Wears is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹599 (₹666 for anime and GTA designs, was ₹750), free shipping across India, sizes S to XXL, payment by UPI (GPay, PhonePe, Paytm). Sizes in stock arrive in ${READY}; other sizes are made to order and arrive in ${MADE}.
+> WTFS (What The Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹599 (₹666 for anime and GTA designs, was ₹750), free shipping across India, sizes S to XXL, payment by UPI (GPay, PhonePe, Paytm). Sizes in stock arrive in ${READY}; other sizes are made to order and arrive in ${MADE}.
 
 ## Designs (in order of popularity)
 
