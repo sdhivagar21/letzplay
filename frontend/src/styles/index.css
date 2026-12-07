@@ -1774,3 +1774,18 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 .paid__actions .rail-pill:not(.rail-pill--solid) { color: #ffffff; border-color: rgba(255, 255, 255, .35); background: transparent; }
 .paid__auto { margin: 20px 0 0; }
 .paid__auto button { padding: 0; border: 0; background: none; color: #ffffff; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ------------------------------------------------------------------
+   PHONES / TOUCH — lighter paint while scrolling.
+   Soft drop-shadow filters are re-drawn whenever their element moves
+   or fades, which is what made scrolling stutter on phones. Keep a
+   thin outline and drop the big soft shadows there.
+   ------------------------------------------------------------------ */
+@media (max-width: 820px), (hover: none) {
+  .pcard__img { filter: none; }
+  .rail .hang__tee, .rdv .hang__tee { filter: drop-shadow(0 0 1px rgba(138, 141, 147, .8)); }
+  .hanger, .rail .hanger { filter: none; }
+  .show__face { filter: none; }
+  .lead__list img { filter: none; }
+  .show__glow { animation: none; }
+}

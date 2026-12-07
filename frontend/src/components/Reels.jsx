@@ -8,20 +8,20 @@ import { track, trackOnce } from '../track.js';
    The drop film: the five launch videos play one after another as
    one continuous film, the full size of the screen.
    On wide screens the video stands sharp in the middle at full
-   height and a blurred copy of it fills the sides; on phones it
+   height and a blurred still of it fills the sides (a still, not a
+   second playing video, so the blur is drawn once); on phones it
    fills the screen. Videos cross-fade into each other.
 
    Files in public/videos/reels/:
-     <slug>-1080.mp4     1080 x 1920 with sound (the film)
-     <slug>-preview.mp4  360p silent (only for the blurred sides)
+     <slug>-720.mp4      720 x 1280 with sound, ~1.4 Mbit/s (the film;
+                         made from the 1080p masters, ~5x smaller)
      <slug>-poster.webp  still shown before the film loads
    The price cards at the end of the original videos were cut out,
    so the only price a visitor sees is the site's own.
    ------------------------------------------------------------------ */
 const chapter = (key, slug, line) => ({
   key, design: RAIL_DESIGNS[key], line,
-  src: `/videos/reels/${slug}-1080.mp4`,
-  blur: `/videos/reels/${slug}-preview.mp4`,
+  src: `/videos/reels/${slug}-720.mp4`,
   poster: `/videos/reels/${slug}-poster.webp`,
 });
 
@@ -60,7 +60,6 @@ export default function Reels() {
   const [needSize, setNeedSize] = useState(false);
   const [added, setAdded] = useState(false);
   const vids = useRef([null, null]);
-  const blurRef = useRef(null);
   const barRefs = useRef([]);
   const sectionRef = useRef(null);
   const st = useRef({ cur: 0, layer: 0, switching: false, preloaded: -1 });
@@ -127,20 +126,10 @@ export default function Reels() {
   // Play only while on screen (and not paused by the visitor).
   useEffect(() => {
     const v = active();
-    const b = blurRef.current;
     if (!v || !near) return;
-    if (inView && !userPaused) { v.play().catch(() => setPlaying(false)); b?.play().catch(() => {}); }
-    else { v.pause(); b?.pause(); }
+    if (inView && !userPaused) v.play().catch(() => setPlaying(false));
+    else v.pause();
   }, [inView, near, userPaused, layer]);
-
-  // The blurred sides follow the chapter.
-  useEffect(() => {
-    const b = blurRef.current;
-    if (!b || !near) return;
-    b.src = CHAPTERS[cur].blur;
-    if (inView && !userPaused) b.play().catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cur, near]);
 
   // New chapter: the size picker shows what is in the cart for that tee.
   useEffect(() => { setSize(picks[CHAPTERS[cur].design.sku] || ''); setNeedSize(false); setAdded(false); }, [cur]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,8 +138,8 @@ export default function Reels() {
   const togglePlay = () => {
     const v = active();
     if (!v) return;
-    if (v.paused) { setUserPaused(false); v.play().catch(() => {}); blurRef.current?.play().catch(() => {}); }
-    else { setUserPaused(true); v.pause(); blurRef.current?.pause(); }
+    if (v.paused) { setUserPaused(false); v.play().catch(() => {}); }
+    else { setUserPaused(true); v.pause(); }
   };
   const toggleSound = () => {
     if (muted) track('sound');
@@ -169,7 +158,7 @@ export default function Reels() {
 
   return (
     <section className={`film ${shop ? 'is-shop' : ''}`} id="reels" ref={sectionRef} aria-label="The drop film">
-      <video ref={blurRef} className="film__blur" muted playsInline loop preload="none" aria-hidden="true" tabIndex={-1} poster={c.poster} />
+      <img className="film__blur" src={c.poster} alt="" aria-hidden="true" decoding="async" loading="lazy" />
       <div className="film__frame">
         {[0, 1].map((n) => (
           <video key={n} ref={(el) => { vids.current[n] = el; }} className={`film__v ${n === layer ? 'is-on' : ''}`}
