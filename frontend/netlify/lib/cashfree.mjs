@@ -5,7 +5,7 @@
      CASHFREE_ENV          sandbox (test, no real money) | production
    Every customer pays through Cashfree. With sandbox keys no real money
    moves (staging); switch to live keys and CASHFREE_ENV=production to go live. */
-export const cfMode = () => (process.env.CASHFREE_ENV === 'production' ? 'production' : 'sandbox');
+export const cfMode = () => (String(process.env.CASHFREE_ENV || '').trim().toLowerCase() === 'production' ? 'production' : 'sandbox');
 export const cfReady = () => Boolean(process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY);
 
 const base = () => (cfMode() === 'production' ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg');
