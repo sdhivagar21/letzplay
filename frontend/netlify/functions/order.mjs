@@ -142,7 +142,7 @@ export default async (req, context) => {
         const site = process.env.URL || new URL(req.url).origin;
         const r = await cfSession(order, site);
         if (r.paid) { const done = await confirmPaid(s, order); return json({ paid: true, order: pub(done.order), stock: done.stock, mailed: mailReady() }); }
-        if (r.error) return json({ message: 'Payment could not start. Try again in a minute.' }, 502);
+        if (r.error) return json({ message: 'Payment could not start. Try again in a minute.', reason: r.reason }, 502);
         return json({ session: r.session, mode: cfMode() });
       }
       if (order.status === 'cancelled') return json({ paid: false, cancelled: true });

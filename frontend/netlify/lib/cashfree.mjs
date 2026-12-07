@@ -40,8 +40,10 @@ export const cfSession = async (order, site) => {
     }),
   });
   if (!made.ok || !made.data?.payment_session_id) {
-    console.error('cashfree_create_failed', made.status, made.data?.message);
-    return { error: made.data?.message || `Cashfree error ${made.status}` };
+    console.error('cashfree_create_failed', made.status, made.data?.code, made.data?.message);
+    // Cashfree's own short reason (no keys or customer data in it) — shown so a setup problem can be spotted.
+    const reason = `${made.status} ${made.data?.code || ''} ${made.data?.message || ''}`.replace(/\s+/g, ' ').trim().slice(0, 160);
+    return { error: made.data?.message || `Cashfree error ${made.status}`, reason };
   }
   return { session: made.data.payment_session_id };
 };
