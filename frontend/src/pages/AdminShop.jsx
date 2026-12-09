@@ -6,6 +6,7 @@ const STATUS = {
   'awaiting-payment': 'Not confirmed',
   'payment-check': 'Check payment',
   paid: 'Paid',
+  cod: 'Cash on delivery',
   shipped: 'Shipped',
   cancelled: 'Cancelled',
 };
@@ -122,12 +123,12 @@ export default function AdminShop({ adminKey }) {
               <ul className="ashop__items">
                 {o.items.map((i, n) => <li key={n}>{i.name} · {i.size} · {rupees(i.price)} · <span className={i.ready ? 'is-fast' : ''}>{i.ready ? 'in stock' : 'made to order'}, {i.delivery}</span></li>)}
               </ul>
-              <p className="ashop__pay">Total <b>{rupees(o.total)}</b> · {o.payment?.via === 'cashfree' ? 'paid through Cashfree (confirmed automatically)' : 'paid by UPI'}{o.utr ? <> · UTR <b className="ashop__utr">{o.utr}</b></> : null}</p>
+              <p className="ashop__pay">Total <b>{rupees(o.total)}</b> · {o.cod ? `CASH ON DELIVERY · collect ${rupees(o.total)} (incl. ${rupees(o.codFee)} COD charge)` : o.payment?.via === 'cashfree' ? 'paid through Cashfree (confirmed automatically)' : 'paid by UPI'}{o.utr ? <> · UTR <b className="ashop__utr">{o.utr}</b></> : null}</p>
               <div className="row-actions">
                 {o.status === 'payment-check' && <button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'paid')}>Payment received · Mark paid</button>}
-                {o.status === 'paid' && <button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'shipped')}>Mark shipped</button>}
+                {(o.status === 'paid' || o.status === 'cod') && <button type="button" className="btn btn--solid" disabled={busy === o.id} onClick={() => setStatus(o.id, 'shipped')}>Mark shipped</button>}
                 {o.status !== 'cancelled' && o.status !== 'shipped' && <button type="button" className="btn btn--text" disabled={busy === o.id} onClick={() => setStatus(o.id, 'cancelled')}>Cancel order</button>}
-                {o.status === 'cancelled' && <button type="button" className="btn btn--text" disabled={busy === o.id} onClick={() => setStatus(o.id, 'payment-check')}>Restore order</button>}
+                {o.status === 'cancelled' && <button type="button" className="btn btn--text" disabled={busy === o.id} onClick={() => setStatus(o.id, o.cod ? 'cod' : 'payment-check')}>Restore order</button>}
               </div>
             </li>
           ))}

@@ -73,13 +73,14 @@ export default function PaymentSuccess() {
         {view.st === 'paid' && o && (
           <>
             <span className="paid__tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="m5 12.500 4.500 4.500L19 7.500" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-            <h1 className="paid__title">Payment successful</h1>
+            <h1 className="paid__title">{o.cod ? 'Order placed' : 'Payment successful'}</h1>
             <p className="paid__text">Thanks{o.first ? `, ${o.first}` : ''}! Your order is confirmed.{view.mailed ? ' We’ve emailed you the details.' : ''}</p>
             {o.test && <p className="pay__test">Test mode · no real money</p>}
             <dl className="paid__meta">
               <div><dt>Order number</dt><dd>{o.id}</dd></div>
-              <div><dt>Amount paid</dt><dd>{rupees(o.total)}</dd></div>
+              <div><dt>{o.cod ? 'Pay on delivery' : 'Amount paid'}</dt><dd>{rupees(o.total)}</dd></div>
             </dl>
+            {o.cod && <p className="paid__small">Cash on delivery: please keep {rupees(o.total)} ready (includes {rupees(o.codFee)} COD charge).</p>}
             <p className="paid__small">To track your order, message us on WhatsApp with your order number. We’ll reply with the status.</p>
             <ul className="paid__items">
               {o.items.map((i) => <li key={`${i.sku}-${i.size}`}><b>{i.name}</b><span>Size {i.size} · Delivery in {i.delivery}</span></li>)}

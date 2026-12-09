@@ -17,6 +17,7 @@ import { cfReady, cfMode, cfSession, cfIsPaid } from '../lib/cashfree.mjs';
 const bad = (message) => json({ message }, 400);
 const rs = (n) => `Rs ${Number(n).toLocaleString('en-IN')}`;
 const ID_RE = /^(AW|WT)-[0-9A-Z-]{4,24}$/;
+export const COD_FEE = 100;   // cash on delivery charge, added to the total
 
 export const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
   'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
@@ -29,7 +30,7 @@ const notifyOwner = async (o) => {
   const apikey = process.env.CALLMEBOT_APIKEY;
   if (!phone || !apikey) return;
   const text = [`NEW ORDER ${o.id}`, ...o.items.map((i) => `- ${i.name} | ${i.size} | ${rs(i.price)} | ${i.ready ? 'IN STOCK' : 'make'} ${i.delivery}`),
-    `Total ${rs(o.total)} - paid through Cashfree${o.test ? ' (TEST)' : ''}`, `${o.name} | ${o.phone}`, `${o.address}, ${o.city} ${o.pincode}`].join('\n');
+    o.cod ? `Total ${rs(o.total)} - CASH ON DELIVERY (incl. ${rs(o.codFee)} COD charge)` : `Total ${rs(o.total)} - paid through Cashfree${o.test ? ' (TEST)' : ''}`, `${o.name} | ${o.phone}`, `${o.address}, ${o.city} ${o.pincode}`].join('\n');
   try {
     await fetch(`https://api.callmebot.com/whatsapp.php?${new URLSearchParams({ phone, text, apikey })}`, { signal: AbortSignal.timeout(6000) });
   } catch (err) { console.error('whatsapp_notify_failed', err?.message); }
@@ -43,7 +44,9 @@ const formCopy = async (o) => {
   const body = new URLSearchParams({
     'form-name': 'preorder-interest', name: o.name, phone: o.phone, email: o.email,
     location: `${o.address}${o.landmark ? `, near ${o.landmark}` : ''}, ${o.city} - ${o.pincode}, ${o.state}`,
-    tees: o.payment?.via === 'cashfree'
+    tees: o.cod
+      ? `Order ${o.id}. ${lines}. Total ${rs(o.total)} CASH ON DELIVERY (includes ${rs(o.codFee)} COD charge). Collect cash at delivery. Pack it, then mark it Shipped on the admin page.`
+      : o.payment?.via === 'cashfree'
       ? `${o.test ? 'TEST ORDER (Cashfree test mode, no real money). ' : ''}Order ${o.id}. ${lines}. Total ${rs(o.total)} PAID through Cashfree. Free shipping. Pack it, then mark it Shipped on the admin page.`
       : `Order ${o.id}. ${lines}. Total ${rs(o.total)} by UPI (note "WTFS ${o.id}"). Free shipping. Check the payment in your UPI app, then mark it Paid on the admin page.`,
   });
@@ -57,7 +60,7 @@ const formCopy = async (o) => {
 const clean = (v, max) => String(v || '').replace(/[\x00-\x1f\x7f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Enough for the payment-success page; no address or phone.
-const pub = (o) => ({ id: o.id, status: o.status, total: o.total, test: Boolean(o.test), first: String(o.name || '').split(' ')[0],
+const pub = (o) => ({ id: o.id, status: o.status, total: o.total, test: Boolean(o.test), cod: Boolean(o.cod), codFee: o.codFee || 0, first: String(o.name || '').split(' ')[0],
   items: o.items.map((i) => ({ sku: i.sku, name: i.name, size: i.size, price: i.price, delivery: i.delivery })) });
 
 const newId = () => {
@@ -157,7 +160,8 @@ export default async (req, context) => {
     }
 
     if (action !== 'create') return bad('Please refresh the page and try again.');
-    if (!cfReady()) return json({ message: 'Online payment is being set up. Please check back soon.' }, 503);
+    const cod = b?.pay === 'cod';
+    if (!cod && !cfReady()) return json({ message: 'Online payment is being set up. Please check back soon.' }, 503);
 
     const items = Array.isArray(b?.items) ? b.items.slice(0, 10) : [];
     if (!items.length) return bad('Your cart is empty.');
@@ -169,9 +173,24 @@ export default async (req, context) => {
     if (problem) return bad(problem);
     const stock = await readStock(s);
     const lines = priced(items, stock);
+    const sum = lines.reduce((n, l) => n + l.price, 0);
+    if (cod) {
+      // Cash on delivery: confirmed straight away, stock taken now, cash collected at the door.
+      const at = new Date().toISOString();
+      const order = {
+        id: newId(), createdAt: at, status: 'cod', ...details, items: lines, shipping: 0,
+        cod: true, codFee: COD_FEE, total: sum + COD_FEE, stockTaken: false,
+        payment: { via: 'cod', at }, confirmedAt: at,
+      };
+      takeStock(order, stock);
+      await s.setJSON('stock', stock);
+      await s.setJSON(`order/${order.id}`, order);
+      await tellEveryone(order);
+      return json({ cod: true, order: pub(order), stock, mailed: mailReady() });
+    }
     const order = {
       id: newId(), createdAt: new Date().toISOString(), status: 'awaiting-payment', ...details,
-      items: lines, total: lines.reduce((n, l) => n + l.price, 0), shipping: 0, stockTaken: false,
+      items: lines, total: sum, shipping: 0, stockTaken: false,
       gateway: { name: 'cashfree', mode: cfMode() },
     };
     if (order.gateway.mode === 'sandbox') order.test = true;   // Cashfree test payment: no real money

@@ -8,7 +8,7 @@ import { sendReport } from '../lib/analytics.mjs';
    POST { action: 'stock', stock }       -> sets the counts in hand
    POST { action: 'status', id, status } -> paid | shipped | cancelled
    Cancelling puts back the pieces the order took from stock. */
-const STATUSES = ['awaiting-payment', 'payment-check', 'paid', 'shipped', 'cancelled'];
+const STATUSES = ['awaiting-payment', 'payment-check', 'paid', 'cod', 'shipped', 'cancelled'];
 // Orders made before stockTaken existed always took their stock.
 const took = (o) => (o.stockTaken === undefined ? o.status !== 'awaiting-payment' : o.stockTaken);
 

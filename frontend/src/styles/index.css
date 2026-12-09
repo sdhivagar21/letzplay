@@ -1789,3 +1789,13 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
   .lead__list img { filter: none; }
   .show__glow { animation: none; }
 }
+
+/* Checkout: pay online or cash on delivery */
+.lead__paywith { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+.lead__paywith .lead__group { margin-bottom: 4px; padding: 0; }
+.lead__opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid rgba(138, 141, 147, .45); border-radius: 12px; cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+.lead__opt.is-on { border-color: var(--gold); background: rgba(212, 175, 55, .08); }
+.lead__opt input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--gold); flex: none; }
+.lead__opt span { display: grid; gap: 3px; }
+.lead__opt b { font-size: 15px; }
+.lead__opt i { font-style: normal; font-size: 13px; opacity: .7; }

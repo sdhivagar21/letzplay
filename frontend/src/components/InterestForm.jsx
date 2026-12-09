@@ -7,7 +7,9 @@ import { FORM_NAME } from '../data/site.js';
 import { rupees, HERO_DESIGNS } from '../data/railProducts.js';
 import { deliveryFor } from '../data/stock.js';
 import { track } from '../track.js';
+import { setStockLocal } from '../context/useStock.js';
 
+export const COD_FEE = 100;   // must match the server (netlify/functions/order.mjs)
 const EMPTY = { name: '', phone: '', email: '', address: '', landmark: '', city: '', pincode: '', state: '' };
 const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
   'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
@@ -80,9 +82,11 @@ export default function InterestForm() {
   const [mode, setMode] = useState(() => pending?.gateway?.mode || 'sandbox');   // sandbox = test, no real money
   const [state, setState] = useState('idle');     // idle | sending | done | failed
   const [failMsg, setFailMsg] = useState('');
+  const [pay, setPay] = useState('online');   // online | cod
   const formRef = useRef(null);
   const cartTotal = list.reduce((n, p) => n + p.design.price, 0);
-  const total = order?.total ?? cartTotal;
+  const isCod = step === 'details' && pay === 'cod';
+  const total = order?.total ?? cartTotal + (isCod ? COD_FEE : 0);
 
   // a changed cart needs a new order
   const cartKey = list.map((p) => `${p.design.sku}:${p.size}`).join(',');
@@ -116,9 +120,16 @@ export default function InterestForm() {
         saved = { id: 'WT-DEV-TEST', items: list.map(({ design, size }) => ({ sku: design.sku, name: design.name, size, price: design.price })), total: cartTotal };
       } else {
         const res = await fetch('/.netlify/functions/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'create', items: list.map((p) => ({ sku: p.design.sku, size: p.size })), ...f }) });
+          body: JSON.stringify({ action: 'create', pay, items: list.map((p) => ({ sku: p.design.sku, size: p.size })), ...f }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { setFailMsg(data.message || 'Something went wrong. Try again.'); setState('failed'); return; }
+        if (data.cod) {   // cash on delivery: confirmed already, no payment step
+          if (data.stock) setStockLocal(data.stock);
+          track('cod');
+          savePending({ order: data.order, f, gateway: { name: 'cod' } });
+          done(data.order.id);
+          return;
+        }
         saved = data.order;
         gw = data.gateway || gw;
       }
@@ -196,6 +207,7 @@ export default function InterestForm() {
               );
             })}
             <li className="lead__total"><span>Shipping</span><b>Free</b></li>
+            {(isCod || order?.cod) && <li className="lead__total"><span>Cash on delivery charge</span><b>{rupees(COD_FEE)}</b></li>}
             <li className="lead__total lead__total--sum"><span>Total</span><b>{rupees(total)}</b></li>
           </ul>
         ) : null}
@@ -231,9 +243,20 @@ export default function InterestForm() {
             </select>
             {errors.state && <em id="lead-state-err" role="alert">{errors.state}</em>}
           </label>
+          <fieldset className="lead__paywith">
+            <legend className="lead__group">Payment</legend>
+            <label className={`lead__opt ${pay === 'online' ? 'is-on' : ''}`}>
+              <input type="radio" name="pay" value="online" checked={pay === 'online'} onChange={() => setPay('online')} />
+              <span><b>Pay online</b><i>UPI, card, net banking · free shipping</i></span>
+            </label>
+            <label className={`lead__opt ${pay === 'cod' ? 'is-on' : ''}`}>
+              <input type="radio" name="pay" value="cod" checked={pay === 'cod'} onChange={() => setPay('cod')} />
+              <span><b>Cash on delivery</b><i>Pay in cash at your door · +{rupees(COD_FEE)} COD charge</i></span>
+            </label>
+          </fieldset>
           {state === 'failed' && <p className="alert" role="alert">{failMsg}</p>}
-          <button type="submit" className="rail-pill rail-pill--solid lead__send" disabled={state === 'sending'}>{state === 'sending' ? 'Please wait…' : `Continue to payment${count ? ` · ${rupees(cartTotal)}` : ''}`}</button>
-          <p className="lead__fine">Free shipping. Pay securely by UPI, card or net banking on the next step.</p>
+          <button type="submit" className="rail-pill rail-pill--solid lead__send" disabled={state === 'sending'}>{state === 'sending' ? 'Please wait…' : pay === 'cod' ? `Place order · ${rupees(total)} on delivery` : `Continue to payment${count ? ` · ${rupees(cartTotal)}` : ''}`}</button>
+          <p className="lead__fine">{pay === 'cod' ? 'Your order is confirmed right away. Keep the cash ready when it arrives.' : 'Free shipping. Pay securely by UPI, card or net banking on the next step.'}</p>
         </form>
       ) : (
         <form className="lead__form pay" onSubmit={(e) => { e.preventDefault(); payCashfree(); }} noValidate>

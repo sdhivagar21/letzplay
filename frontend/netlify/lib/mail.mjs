@@ -52,8 +52,8 @@ const foot = ['', `Track your order or ask anything: WhatsApp us on ${WA} with y
 const CUSTOMER = {
   placed: (o) => ({
     subject: `${o.test ? '[TEST] ' : ''}Order ${o.id} received – WTFS`,
-    lines: [`# Thanks, ${o.name.split(' ')[0]}! We got your order.`, `Order number: ${o.id}`, '', ...itemLines(o), `Total paid: ${rs(o.total)} (free shipping)`, '',
-      o.payment?.via === 'cashfree' ? 'Your payment is confirmed. We are packing your order and will email you when it ships.' : 'We are checking your UPI payment now. You will get another email once it is confirmed.', '', `Delivering to: ${addr(o)}`, '',
+    lines: [`# Thanks, ${o.name.split(' ')[0]}! We got your order.`, `Order number: ${o.id}`, '', ...itemLines(o), o.cod ? `Total to pay in cash on delivery: ${rs(o.total)} (includes ${rs(o.codFee)} COD charge)` : `Total paid: ${rs(o.total)} (free shipping)`, '',
+      o.cod ? 'Your order is confirmed. Please keep the cash ready when it is delivered. We will email you when it ships.' : o.payment?.via === 'cashfree' ? 'Your payment is confirmed. We are packing your order and will email you when it ships.' : 'We are checking your UPI payment now. You will get another email once it is confirmed.', '', `Delivering to: ${addr(o)}`, '',
       'You can cancel before we ship for a full refund. Once delivered, orders cannot be returned, exchanged or refunded.', ...foot],
   }),
   paid: (o) => ({
@@ -64,7 +64,8 @@ const CUSTOMER = {
   shipped: (o) => ({
     subject: `Your order ${o.id} has shipped – WTFS`,
     lines: [`# It's on the way!`, `Hi ${o.name.split(' ')[0]}, order ${o.id} has been shipped to ${addr(o)}.`, '',
-      ...(o.tracking ? [`Tracking: ${o.tracking}`, ''] : []), ...itemLines(o), ...foot],
+      ...(o.tracking ? [`Tracking: ${o.tracking}`, ''] : []), ...itemLines(o),
+      ...(o.cod ? ['', `Cash on delivery: please keep ${rs(o.total)} ready.`] : []), ...foot],
   }),
   cancelled: (o) => ({
     subject: `Order ${o.id} cancelled – WTFS`,
@@ -80,11 +81,13 @@ export const emailCustomer = (kind, o) => {
 
 export const emailOwnerOrder = (o) => sendMail({
   to: OWNER(), replyTo: o.email,
-  subject: o.payment?.via === 'cashfree'
+  subject: o.cod ? `COD ORDER ${o.id} – ${rs(o.total)} – cash on delivery`
+    : o.payment?.via === 'cashfree'
     ? `${o.test ? '[TEST – no real money] ' : ''}PAID ORDER ${o.id} – ${rs(o.total)} – Cashfree`
     : `NEW ORDER ${o.id} – ${rs(o.total)} – check UPI payment`,
   lines: [`# ${o.test ? 'TEST order' : 'New order'} ${o.id}`,
-    o.payment?.via === 'cashfree' ? `Total ${rs(o.total)}, already paid through Cashfree${o.test ? ' (test mode, no real money)' : ''}. Pack it, then mark it Shipped on the admin page.`
+    o.cod ? `Total ${rs(o.total)} CASH ON DELIVERY (includes ${rs(o.codFee)} COD charge). Collect the cash at delivery. Pack it, then mark it Shipped on the admin page.`
+    : o.payment?.via === 'cashfree' ? `Total ${rs(o.total)}, already paid through Cashfree${o.test ? ' (test mode, no real money)' : ''}. Pack it, then mark it Shipped on the admin page.`
       : `Total ${rs(o.total)} by UPI (note "WTFS ${o.id}"). Check your UPI app, then mark it Paid on the admin page.`, '',
     ...o.items.map((i) => `• ${i.name} – size ${i.size} – ${rs(i.price)} – ${i.ready ? 'IN STOCK' : 'make to order'} – ${i.delivery}`), '',
     `Name: ${o.name}`, `Phone: ${o.phone}`, `Email: ${o.email}`, `Address: ${addr(o)}`],
