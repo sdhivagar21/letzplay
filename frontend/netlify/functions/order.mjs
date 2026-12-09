@@ -17,7 +17,7 @@ import { cfReady, cfMode, cfSession, cfIsPaid } from '../lib/cashfree.mjs';
 const bad = (message) => json({ message }, 400);
 const rs = (n) => `Rs ${Number(n).toLocaleString('en-IN')}`;
 const ID_RE = /^(AW|WT)-[0-9A-Z-]{4,24}$/;
-export const COD_FEE = 100;   // cash on delivery charge, added to the total
+export const COD_FEE = 50;   // cash on delivery charge, added to the total
 
 export const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
   'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',

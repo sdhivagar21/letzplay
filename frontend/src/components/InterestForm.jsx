@@ -9,7 +9,7 @@ import { deliveryFor } from '../data/stock.js';
 import { track } from '../track.js';
 import { setStockLocal } from '../context/useStock.js';
 
-export const COD_FEE = 100;   // must match the server (netlify/functions/order.mjs)
+export const COD_FEE = 50;   // must match the server (netlify/functions/order.mjs)
 const EMPTY = { name: '', phone: '', email: '', address: '', landmark: '', city: '', pincode: '', state: '' };
 const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
   'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
