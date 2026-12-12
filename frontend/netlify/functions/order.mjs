@@ -168,6 +168,7 @@ export default async (req, context) => {
     for (const it of items) {
       const d = BY_SKU[it?.sku];
       if (!d || !d.sizes.includes(it?.size)) return bad('A tee in your cart is not available. Remove it and try again.');
+      if (d.soldOut) return bad(`${d.name} is sold out right now. Remove it from your cart to continue.`);
     }
     const [details, problem] = readDetails(b);
     if (problem) return bad(problem);

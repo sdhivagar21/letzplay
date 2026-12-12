@@ -3,7 +3,7 @@ import { usePicks, goTo, closeCheckout } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { HERO_DESIGNS, PRICE, MRP, rupees } from '../data/railProducts.js';
 import { hasContact } from '../data/site.js';
-import { DeliveryNote, useInHand } from './Delivery.jsx';
+import { DeliveryNote, SoldOut, useInHand } from './Delivery.jsx';
 import { track, trackOnce } from '../track.js';
 import LOGO_SVG from '../assets/wtfs-logo.svg?raw';
 
@@ -124,9 +124,11 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
   const label = added ? 'Added' : inCart && inCart === size ? 'In cart' : 'Add to cart';
 
   return (
-    <article className={`pcard ${inCart ? 'is-in' : ''} ${design.flagship ? 'pcard--flagship' : ''}`} style={{ '--i': index }} id={anchor ? `card-${design.sku}` : undefined}>
+    <article className={`pcard ${inCart ? 'is-in' : ''} ${design.flagship ? 'pcard--flagship' : ''} ${design.soldOut ? 'is-sold' : ''}`} style={{ '--i': index }} id={anchor ? `card-${design.sku}` : undefined}>
       <div className="pcard__media">
-        {design.flagship
+        {design.soldOut
+          ? <span className="pcard__badge pcard__badge--sold">Sold out</span>
+          : design.flagship
           ? <span className="pcard__badge pcard__badge--flag">Flagship</span>
           : <span className="pcard__badge">Free shipping</span>}
         {/* tap the tee to flip it over: back print first, then the front */}
@@ -155,6 +157,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
           <span className="pcard__off">{offFor(design)}% off</span>
         </p>
 
+        {design.soldOut ? <SoldOut design={design} className="soldout--card" /> : (<>
         <fieldset className={`pcard__sizes ${needSize ? 'is-missing' : ''}`} aria-describedby={needSize ? errId : undefined}>
           <legend>Size{size ? `: ${size}` : ''}</legend>
           <div className="pcard__size-row">
@@ -173,6 +176,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
             {label}
           </button>
         </div>
+        </>)}
       </div>
     </article>
   );

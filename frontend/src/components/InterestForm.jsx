@@ -51,7 +51,7 @@ const check = (f, count) => {
 // Recommended next: Doom first, then Thalapathy Vijay, then Virat Kohli,
 // skipping what is already in the cart. A tap goes to that tee's card to pick a size.
 function Suggest({ inCart }) {
-  const items = HERO_DESIGNS.filter((d) => !inCart.includes(d.sku)).slice(0, 2);
+  const items = HERO_DESIGNS.filter((d) => !d.soldOut && !inCart.includes(d.sku)).slice(0, 2);
   if (!items.length) return null;
   return (
     <div className="lead__suggest">

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { RAIL_ITEMS, rupees } from '../data/railProducts.js';
-import { DeliveryNote, useInHand } from './Delivery.jsx';
+import { DeliveryNote, SoldOut, useInHand } from './Delivery.jsx';
 import { track, trackOnce } from '../track.js';
 
 const STRIP = ['New drops weekly', 'Oversized fit', 'Free shipping'];
@@ -190,6 +190,7 @@ function RailDetail({ items, index, setIndex, railRect, reduced, onClosed }) {
           </button>
         </div>
 
+        {item.product.soldOut ? <div className="rdv__buy"><SoldOut design={item.product} /></div> : (
         <div className="rdv__buy">
           <fieldset className={`rdv__sizes ${needSize && !size ? 'is-missing' : ''}`}>
             <legend>Size{size ? `: ${size}` : ''}</legend>
@@ -214,6 +215,7 @@ function RailDetail({ items, index, setIndex, railRect, reduced, onClosed }) {
             </>
           )}
         </div>
+        )}
       </div>
     </div>
   );

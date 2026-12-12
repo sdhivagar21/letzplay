@@ -8,7 +8,7 @@ import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { isLite } from '../perf.js';
 import { DESIGNS, rupees } from '../data/railProducts.js';
-import { DeliveryNote, useInHand } from '../components/Delivery.jsx';
+import { DeliveryNote, SoldOut, useInHand } from '../components/Delivery.jsx';
 import { trackOnce, watchSections } from '../track.js';
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -100,6 +100,7 @@ function Showcase({ design, index, total }) {
         <p className="show__index"><b>{pad2(index + 1)}</b> / {pad2(total)}</p>
         <h3 className="show__name">{design.name}</h3>
         <p className="show__price"><b>{rupees(design.price)}</b> <s><span className="sr-only">Original price </span>{rupees(design.mrp)}</s> <span>Free shipping</span></p>
+        {design.soldOut ? <SoldOut design={design} className="soldout--show" /> : (<>
         <div className="show__sizes" role="group" aria-label={`Size for ${design.name}`}>
           {design.sizes.map((s) => (
             <button key={s} type="button" className={`show__size ${s === picked ? 'is-active' : ''} ${has(design.sku, s) ? 'has-stock' : ''}`} aria-pressed={s === picked}
@@ -112,6 +113,7 @@ function Showcase({ design, index, total }) {
             ? <><span className="show__added">In cart · {picked}</span><button type="button" onClick={() => unpick(design.sku)}>Remove</button></>
             : <span className="show__prompt">Select your size</span>}
         </p>
+        </>)}
       </div>
     </article>
   );

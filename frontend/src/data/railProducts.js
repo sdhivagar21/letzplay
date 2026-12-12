@@ -14,8 +14,10 @@ export const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
 // tryOn: what the live AI try-on is told to draw, with the front or the back
 // print showing (20–30 words, starting "Substitute the current top with").
+// soldOut: true shows the tee everywhere but it cannot be picked, carted or ordered
+// (the server refuses it too). Remove it to sell the tee again.
 const design = (sku, name, color, slug, accent, tryOn, price = PRICE, shop = {}) => ({
-  ...shop,                               // flagship, category, words (for search)
+  ...shop,                               // flagship, soldOut, category, words (for search)
   sku, name, color, accent,              // accent: colour of the picked size and "In your picks"
   sizes: SIZES,
   price,                                 // the price paid (defaults to the opening offer)
@@ -30,7 +32,7 @@ export const RAIL_DESIGNS = {
   doom: design('doom', 'Doom', 'Bottle green', 'doom', '#c8102e', {
     front: `${tee('bottle-green')}, a glowing cyan circular reactor emblem with a bright triangle in the middle on the chest`,
     back: `${tee('bottle-green')}, a large print of a hooded armoured figure in green storm clouds over water, "HELL ANSWERS TO ME" and big metal "DOOM" letters`,
-  }, PRICE, { flagship: true, category: 'Comics', v: 'v3', words: 'doom doctor villain marvel green bottle green mask hooded reactor arc glow flagship' }),
+  }, PRICE, { flagship: true, soldOut: true, category: 'Comics', v: 'v3', words: 'doom doctor villain marvel green bottle green mask hooded reactor arc glow flagship' }),
   thalapathy: design('thalapathy', 'Thalapathy Vijay', 'Washed black', 'thalapathy', '#c8102e', {
     front: `${tee('washed-black')}, a cream "Thalapathy" brush-script logo with a thin red underline across the chest`,
     back: `${tee('washed-black')}, a large black-and-white portrait print of a smiling man in a suit inside a red brush-stroke circle`,

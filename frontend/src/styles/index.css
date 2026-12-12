@@ -1836,3 +1836,12 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 }
 /* Small phones: the Doom card is first on the page, so its menu link can go */
 @media (max-width: 379px) { .shead__nav a[href="#card-doom"] { display: none; } }
+
+/* Sold-out tees: shown, but no sizes or buy buttons */
+.pcard__badge--sold { background: #2a2a2e; color: #ffffff; border: 1px solid rgba(255, 255, 255, .25); }
+.pcard.is-sold .pcard__img { opacity: .55; filter: grayscale(.35); }
+.soldout { display: grid; gap: 10px; margin-top: 14px; }
+.soldout__tag { margin: 0; padding: 14px 18px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+.soldout__notify { justify-self: center; font-size: 13px; font-weight: 600; color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+.soldout__notify:hover { color: var(--cherry); }
+.soldout--film { margin-top: 10px; max-width: 320px; }

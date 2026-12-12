@@ -128,7 +128,7 @@ const productLd = (d, url) => ({
   color: d.color, category: 'Apparel > Shirts & Tops > T-Shirts', size: d.sizes,
   image: [SITE + img(d, 1), SITE + img(d, 0)], url,
   offers: {
-    '@type': 'Offer', url, price: String(d.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
+    '@type': 'Offer', url, price: String(d.price), priceCurrency: 'INR', availability: d.soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
     seller: { '@id': `${SITE}/#store` }, hasMerchantReturnPolicy: ORG.hasMerchantReturnPolicy,
     shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
       deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' } } },
@@ -162,7 +162,7 @@ ${d.flagship ? '<span class="flag">Flagship</span>' : ''}
 <li><b>Colour:</b> ${esc(d.color)}</li>
 <li><b>Pay online:</b> UPI, cards, net banking, wallets (Cashfree) · or <b>cash on delivery</b> (+₹${COD_FEE})</li>
 </ul>
-<a class="buy" href="${buyHref(d)}">Choose size &amp; buy</a>
+${d.soldOut ? `<p class="buy" style="background:#333;cursor:default">Sold out · back soon</p> <a href="https://wa.me/916383174213?text=${encodeURIComponent(`Hi WTFS, please tell me when the ${d.name} tee is back in stock.`)}" style="display:inline-block;margin-left:12px">Notify me on WhatsApp</a>` : `<a class="buy" href="${buyHref(d)}">Choose size &amp; buy</a>`}
 </div>
 </article>
 <h2>Questions</h2>
@@ -250,7 +250,7 @@ writeFileSync(new URL('llms.txt', OUT), `# WTFS – What Their Fashions
 
 ## Designs (in order of popularity)
 
-${DESIGNS.map((d) => `- [${SEO[d.sku].h1}](${SITE}/${SEO[d.sku].slug}/): ${rupees(d.price)}, ${d.color.toLowerCase()}. ${SEO[d.sku].lede}`).join('\n')}
+${DESIGNS.map((d) => `- [${SEO[d.sku].h1}](${SITE}/${SEO[d.sku].slug}/): ${d.soldOut ? 'SOLD OUT for now, ' : ''}${rupees(d.price)}, ${d.color.toLowerCase()}. ${SEO[d.sku].lede}`).join('\n')}
 
 ## Shop
 
@@ -285,7 +285,7 @@ writeFileSync(new URL('llms-full.txt', OUT), `# WTFS – What Their Fashions (fu
 ${DESIGNS.map((d) => { const s = SEO[d.sku]; const r = inHand(d); return `### ${s.h1}
 
 - Link: ${SITE}/${s.slug}/
-- Price: ${rupees(d.price)} (MRP ${rupees(d.mrp)})${d.flagship ? ' · flagship design' : ''}
+- Price: ${rupees(d.price)} (MRP ${rupees(d.mrp)})${d.flagship ? ' · flagship design' : ''}${d.soldOut ? '\n- Availability: SOLD OUT for now (customers can ask on WhatsApp to be told when it is back)' : ''}
 - Colour: ${d.color}
 - Sizes: ${d.sizes.join(', ')}${r.length ? ` (in stock: ${r.join(', ')})` : ''}
 - Print: ${s.lede}
@@ -315,7 +315,7 @@ ${DESIGNS.flatMap((d) => d.sizes.map((z) => `<item>
 <g:link>${SITE}/${SEO[d.sku].slug}/</g:link>
 <g:image_link>${SITE + img(d, 1)}</g:image_link>
 <g:additional_image_link>${SITE + img(d, 0)}</g:additional_image_link>
-<g:availability>in_stock</g:availability>
+<g:availability>${d.soldOut ? 'out_of_stock' : 'in_stock'}</g:availability>
 <g:price>${d.mrp}.00 INR</g:price>
 <g:sale_price>${d.price}.00 INR</g:sale_price>
 <g:condition>new</g:condition>

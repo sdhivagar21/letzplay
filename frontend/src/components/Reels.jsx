@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePicks, goTo } from '../context/PicksContext.jsx';
 import { RAIL_DESIGNS, rupees } from '../data/railProducts.js';
-import { DeliveryNote, useInHand } from './Delivery.jsx';
+import { DeliveryNote, SoldOut, useInHand } from './Delivery.jsx';
 import { track, trackOnce } from '../track.js';
 
 /* ------------------------------------------------------------------
@@ -178,6 +178,7 @@ export default function Reels() {
         <h2 className="film__name">{c.design.name}</h2>
         <p className="film__line">{c.line}</p>
         <p className="film__price"><b>{rupees(c.design.price)}</b> <s><span className="sr-only">Original price </span>{rupees(c.design.mrp)}</s> <i>Free shipping</i></p>
+        {c.design.soldOut ? <SoldOut design={c.design} className="soldout--film" /> : <>
         <button type="button" className="film__shopbtn" onClick={() => { if (!shop) trackOnce('view', { s: sku }); setShop((v) => !v); }} aria-expanded={shop}>{shop ? 'Close' : 'Shop this tee'}</button>
         {shop && (
           <div className="film__shop">
@@ -197,6 +198,7 @@ export default function Reels() {
             </div>
           </div>
         )}
+        </>}
       </div>
 
       <div className="film__tools">
