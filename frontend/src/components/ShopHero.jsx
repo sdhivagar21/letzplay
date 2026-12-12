@@ -5,6 +5,7 @@ import { HERO_DESIGNS, PRICE, MRP, rupees } from '../data/railProducts.js';
 import { hasContact } from '../data/site.js';
 import { DeliveryNote, useInHand } from './Delivery.jsx';
 import { track, trackOnce } from '../track.js';
+import LOGO_SVG from '../assets/wtfs-logo.svg?raw';
 
 // Discount shown on each card, from that tee's own price (599 -> 20%, 666 -> 11%).
 const offFor = (d) => Math.round((1 - d.price / d.mrp) * 100);
@@ -14,16 +15,17 @@ const FLAG_SIZES = '(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 600px';
 // Links scroll inside the page (the header stays on screen while they do).
 const jump = (id) => (e) => { e.preventDefault(); goTo(id); };
 
-/* Header logo (WTFS – What Their Fashions). It wipes in from the left
-   when the page opens. Reduced motion:
-   it simply shows. */
+/* ------------------------------------------------------------------
+   Header logo (WTFS – What Their Fashions), drawn as a vector so it is
+   sharp on every screen, and built in when the page opens:
+   a red dot spins up into the star and flies to its corner, W-T-F-S
+   rise in one after another, the red lines draw out from the middle,
+   WHAT THEIR FASHIONS opens out, then the star glints.
+   Each part is its own <path class="lg-..."> in src/assets/wtfs-logo.svg.
+   Reduced motion: the finished logo shows straight away.
+   ------------------------------------------------------------------ */
 function HeaderLogo() {
-  return (
-    <span className="hlogo is-done">
-      <img className="hlogo__final" src="/images/wtfs-logo.webp" alt="" width="900" height="261"
-           onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = '/images/wtfs-logo.png'; } }} />
-    </span>
-  );
+  return <span className="hlogo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: LOGO_SVG }} />;
 }
 
 /* ------------------------------------------------------------------

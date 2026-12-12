@@ -23,7 +23,7 @@ const WA = '+91 63831 74213';
 const PAY = `Pay online (UPI, cards, net banking, wallets through Cashfree) or cash on delivery (+₹${COD_FEE})`;
 const ORG = {
   '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': `${SITE}/#store`, name: 'WTFS – What Their Fashions', alternateName: ['WTFS', 'What Their Fashions'],
-  url: `${SITE}/`, logo: `${SITE}/images/wtfs-logo.webp`, description: 'Indian streetwear brand selling original oversized graphic T-shirts online, with free shipping across India.',
+  url: `${SITE}/`, logo: `${SITE}/images/wtfs-logo.png`, description: 'Indian streetwear brand selling original oversized graphic T-shirts online, with free shipping across India.',
   areaServed: { '@type': 'Country', name: 'India' }, currenciesAccepted: 'INR', paymentAccepted: 'UPI, Credit Card, Debit Card, Net Banking, Wallet, Cash on Delivery',
   contactPoint: { '@type': 'ContactPoint', telephone: '+91-63831-74213', contactType: 'customer service', areaServed: 'IN', availableLanguage: ['en', 'ta'] },
   hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'IN', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted', merchantReturnLink: `${SITE}/policies/` },
@@ -98,12 +98,12 @@ const head = ({ title, desc, url, image, ld }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0c"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0b0c"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>${CSS}</style>
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head><body>
 <p class="offer">Opening offer ₹599 · Free shipping across India</p>
-<header class="top"><a href="/" aria-label="WTFS – What Their Fashions, home"><img src="/images/wtfs-logo.webp" alt="WTFS – What Their Fashions" width="128" height="37"></a>
+<header class="top"><a href="/" aria-label="WTFS – What Their Fashions, home"><img src="/images/wtfs-logo.svg" alt="WTFS – What Their Fashions" width="130" height="37"></a>
 <nav><a href="/${SEO.doom.slug}/">Doom</a><a href="/oversized-t-shirts/">Shop all</a></nav></header>`;
 
 const foot = `<footer>© ${new Date().getFullYear()} WTFS – What Their Fashions · Original oversized graphic tees · <a href="/oversized-t-shirts/">All designs</a> · <a href="/policies/">Policies</a></footer></body></html>`;

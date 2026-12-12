@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="site-footer site-footer--dark sfoot" id="contact">
       <div className="sfoot__row">
         <div className="sfoot__brand" id="about">
-          <img src="/images/wtfs-logo.webp" alt="WTFS – What Their Fashions" width="900" height="261" loading="lazy" decoding="async" />
+          <img src="/images/wtfs-logo.svg" alt="WTFS – What Their Fashions" width="1071" height="305" loading="lazy" decoding="async" />
           <p>Original designs. Oversized comfort. Wear your identity.</p>
         </div>
         {hasContact && (

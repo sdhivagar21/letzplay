@@ -6,7 +6,7 @@ export default function PageTop() {
   return (
     <header className="ptop">
       <Link to="/" className="ptop__logo" aria-label="WTFS, back to the shop">
-        <img src="/images/wtfs-logo.webp" alt="WTFS" width="900" height="261" />
+        <img src="/images/wtfs-logo.svg" alt="WTFS" width="1071" height="305" />
       </Link>
       <Link to="/" className="ptop__shop">Shop</Link>
     </header>
