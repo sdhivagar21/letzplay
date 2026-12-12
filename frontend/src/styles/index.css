@@ -1845,3 +1845,6 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 .soldout__notify { justify-self: center; font-size: 13px; font-weight: 600; color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
 .soldout__notify:hover { color: var(--cherry); }
 .soldout--film { margin-top: 10px; max-width: 320px; }
+/* Phones: easy-to-tap small links */
+.soldout__notify { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+@media (max-width: 720px) { .sfoot__shop a { display: inline-flex; align-items: center; min-height: 40px; } }
