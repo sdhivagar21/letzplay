@@ -98,7 +98,7 @@ const head = ({ title, desc, url, image, ld }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0c"><link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#0b0b0c"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>${CSS}</style>
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head><body>
@@ -337,7 +337,7 @@ ${DESIGNS.flatMap((d) => d.sizes.map((z) => `<item>
 // site.webmanifest: name and icon when the shop is added to a phone's home screen.
 writeFileSync(new URL('site.webmanifest', OUT), JSON.stringify({
   name: 'WTFS – What Their Fashions', short_name: 'WTFS', start_url: '/', display: 'standalone',
-  background_color: '#0b0b0c', theme_color: '#0b0b0c', icons: [{ src: '/favicon.png', sizes: '512x512', type: 'image/png' }],
+  background_color: '#0b0b0c', theme_color: '#0b0b0c', icons: [{ src: '/favicon.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
 }, null, 2));
 
 // Organisation details for search engines and AI assistants, added to the home page.
