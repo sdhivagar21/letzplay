@@ -3,11 +3,14 @@
      dist/<slug>/index.html        one page per design
      dist/oversized-t-shirts/      the collection page
      dist/sitemap.xml, dist/robots.txt
+     dist/llms.txt, dist/llms-full.txt   plain summaries for AI assistants
+     dist/products.xml                  Google Merchant Center feed (free Shopping listings)
+     dist/site.webmanifest
    They are plain HTML (no JavaScript needed), so search engines read
    them straight away. Buy buttons link into the shop on the home page.
    Change SITE when the shop moves to its own domain.
    ------------------------------------------------------------------ */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DESIGNS, rupees } from '../src/data/railProducts.js';
 import { READY, MADE, START_STOCK } from '../src/data/stock.js';
 
@@ -15,6 +18,16 @@ const SITE = (process.env.SITE_URL || 'https://wtfs.in').replace(/\/$/, '');
 const OUT = new URL('../dist/', import.meta.url);
 const TODAY = new Date().toISOString().slice(0, 10);
 const HERO = new Set(['doom', 'thalapathy', 'virat-18']);
+const COD_FEE = 50;   // keep in step with netlify/functions/order.mjs
+const WA = '+91 63831 74213';
+const PAY = `Pay online (UPI, cards, net banking, wallets through Cashfree) or cash on delivery (+₹${COD_FEE})`;
+const ORG = {
+  '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': `${SITE}/#store`, name: 'WTFS – What The Fashions', alternateName: ['WTFS', 'What The Fashions'],
+  url: `${SITE}/`, logo: `${SITE}/images/wtfs-logo.webp`, description: 'Indian streetwear brand selling original oversized graphic T-shirts online, with free shipping across India.',
+  areaServed: { '@type': 'Country', name: 'India' }, currenciesAccepted: 'INR', paymentAccepted: 'UPI, Credit Card, Debit Card, Net Banking, Wallet, Cash on Delivery',
+  contactPoint: { '@type': 'ContactPoint', telephone: '+91-63831-74213', contactType: 'customer service', areaServed: 'IN', availableLanguage: ['en', 'ta'] },
+  hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'IN', returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted', merchantReturnLink: `${SITE}/policies/` },
+};
 
 // Words people search with, and an honest description of each print.
 const SEO = {
@@ -103,7 +116,8 @@ const faq = (d) => {
     ['What does it cost?', `${rupees(d.price)} (was ${rupees(d.mrp)}), with free shipping across India.`],
     ['How fast is delivery?', ready.length ? `Sizes ${ready.join(', ')} are in stock and arrive in ${READY}. Other sizes are made to order and arrive in ${MADE}.` : `Made to order, delivered in ${MADE}.`],
     ['Which sizes are there?', `${d.sizes.join(', ')}, in an oversized fit with dropped shoulders.`],
-    ['How do I pay?', 'Pay online at checkout through Cashfree Payments: UPI (GPay, PhonePe, Paytm), debit or credit card, net banking or wallets.'],
+    ['How do I pay?', `Pay online at checkout through Cashfree Payments: UPI (GPay, PhonePe, Paytm), debit or credit card, net banking or wallets. Cash on delivery is also available for ₹${COD_FEE} extra.`],
+    ['Can I return or exchange it?', 'You can cancel any time before it ships for a full refund. Once delivered, orders cannot be returned or exchanged; a damaged or wrong item is replaced if you message us within 48 hours.'],
   ];
   return { items, ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } };
 };
@@ -115,7 +129,9 @@ const productLd = (d, url) => ({
   image: [SITE + img(d, 1), SITE + img(d, 0)], url,
   offers: {
     '@type': 'Offer', url, price: String(d.price), priceCurrency: 'INR', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
-    shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' } },
+    seller: { '@id': `${SITE}/#store` }, hasMerchantReturnPolicy: ORG.hasMerchantReturnPolicy,
+    shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'INR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
+      deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 7, unitCode: 'DAY' } } },
   },
 });
 const crumbsLd = (list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
@@ -126,7 +142,7 @@ const write = (dir, html) => { const d = new URL(`${dir}/`, OUT); mkdirSync(d, {
 for (const d of DESIGNS) {
   const s = SEO[d.sku];
   const url = `${SITE}/${s.slug}/`;
-  const desc = `${d.name} oversized T-shirt by WTFS. ${rupees(d.price)} (was ${rupees(d.mrp)}), free shipping across India, sizes ${d.sizes[0]}–${d.sizes[d.sizes.length - 1]}. Pay by UPI.`;
+  const desc = `${d.name} oversized T-shirt by WTFS. ${rupees(d.price)} (was ${rupees(d.mrp)}), free shipping across India, sizes ${d.sizes[0]}–${d.sizes[d.sizes.length - 1]}. Pay by UPI or cash on delivery.`;
   const f = faq(d);
   const others = DESIGNS.filter((x) => x.sku !== d.sku);
   const off = Math.round((1 - d.price / d.mrp) * 100);
@@ -144,7 +160,7 @@ ${d.flagship ? '<span class="flag">Flagship</span>' : ''}
 <li><b>Free shipping</b> across India</li>
 <li><b>Sizes:</b> ${d.sizes.join(', ')} · oversized fit${inHand(d).length ? ` · ${inHand(d).join(', ')} in stock (${READY})` : ''}</li>
 <li><b>Colour:</b> ${esc(d.color)}</li>
-<li><b>Pay online:</b> UPI, cards, net banking, wallets (Cashfree)</li>
+<li><b>Pay online:</b> UPI, cards, net banking, wallets (Cashfree) · or <b>cash on delivery</b> (+₹${COD_FEE})</li>
 </ul>
 <a class="buy" href="${buyHref(d)}">Choose size &amp; buy</a>
 </div>
@@ -162,11 +178,11 @@ ${foot}`);
 {
   const url = `${SITE}/oversized-t-shirts/`;
   const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: DESIGNS.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${SEO[d.sku].slug}/`, name: `${d.name} oversized T-shirt` })) };
-  write('oversized-t-shirts', `${head({ title: 'Oversized Graphic T-Shirts in India | Doom, Thalapathy, Virat Kohli | WTFS', desc: 'Oversized graphic T-shirts by WTFS: Doom, Thalapathy Vijay, Virat Kohli, anime and GTA designs. ₹599 opening offer, free shipping across India, pay by UPI.', url, image: SITE + img(DESIGNS[0], 1), ld: [list, crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', url]])] })}
+  write('oversized-t-shirts', `${head({ title: 'Oversized Graphic T-Shirts in India | Doom, Thalapathy, Virat Kohli | WTFS', desc: 'Oversized graphic T-shirts by WTFS: Doom, Thalapathy Vijay, Virat Kohli, anime and GTA designs. ₹599 opening offer, free shipping across India, pay by UPI or cash on delivery.', url, image: SITE + img(DESIGNS[0], 1), ld: [ORG, list, crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', url]])] })}
 <main>
 <p class="crumbs"><a href="/">Home</a> / Oversized T-shirts</p>
 <h1>Oversized graphic T-shirts</h1>
-<p class="lede" style="margin:14px 0 26px;max-width:720px">Original oversized tees with loud back prints, led by our flagship Doom tee. Opening offer ₹599 (₹666 for anime and GTA designs), free shipping across India, sizes S to XXL, pay by UPI.</p>
+<p class="lede" style="margin:14px 0 26px;max-width:720px">Original oversized tees with loud back prints, led by our flagship Doom tee. Opening offer ₹599 (₹666 for anime and GTA designs), free shipping across India, sizes S to XXL, pay by UPI or cash on delivery.</p>
 <div class="grid">${DESIGNS.map(card).join('')}</div>
 </main>
 ${foot}`);
@@ -176,7 +192,7 @@ ${foot}`);
 {
   const url = `${SITE}/policies/`;
   const sec = (h, ps) => `<h2>${h}</h2>${ps.map((x) => `<p class="lede" style="margin:0 0 12px;max-width:760px">${x}</p>`).join('')}`;
-  write('policies', `${head({ title: 'Shipping, Cancellation & Refund Policy | WTFS – What The Fashions', desc: 'WTFS policies: free shipping across India, delivery times, UPI payment, cancellation before dispatch with full refund, and no returns or exchanges after delivery.', url, image: SITE + img(DESIGNS[0], 1), ld: [crumbsLd([['Home', `${SITE}/`], ['Policies', url]])] })}
+  write('policies', `${head({ title: 'Shipping, Cancellation & Refund Policy | WTFS – What The Fashions', desc: 'WTFS policies: free shipping across India, delivery times, online payment or cash on delivery, cancellation before dispatch with full refund, and no returns or exchanges after delivery.', url, image: SITE + img(DESIGNS[0], 1), ld: [crumbsLd([['Home', `${SITE}/`], ['Policies', url]])] })}
 <main>
 <p class="crumbs"><a href="/">Home</a> / Policies</p>
 <h1>Our policies</h1>
@@ -189,7 +205,8 @@ ${sec('Shipping', [
   ])}
 ${sec('Payment', [
     'We take payment online at checkout through Cashfree Payments, a secure payment gateway: UPI (Google Pay, PhonePe, Paytm), debit and credit cards, net banking and wallets.',
-    'Your order is confirmed as soon as the payment goes through. Orders that are not paid are not processed.',
+    'Your order is confirmed as soon as the payment goes through.',
+    `Cash on delivery is also available for a ₹${COD_FEE} charge, added to your total at checkout. Your order is confirmed straight away and you pay the courier in cash when it arrives. We may call or WhatsApp you to confirm a cash on delivery order before we ship it.`,
     'We never see or store your bank or card details; they are handled by Cashfree.',
   ])}
 ${sec('Cancellation and refunds', [
@@ -222,14 +239,14 @@ ${urls.map((u, i) => {
 </urlset>
 `);
 // Search engines and AI assistants (ChatGPT, Claude, Perplexity, Gemini) are all welcome.
-const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot'];
+const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Meta-ExternalAgent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User'];
 writeFileSync(new URL('robots.txt', OUT), `${bots.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /admin
 Disallow: /payment-success`).join('\n\n')}\n\nUser-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /payment-success\nDisallow: /.netlify/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // llms.txt: a plain summary of the shop for AI assistants (llmstxt.org).
 writeFileSync(new URL('llms.txt', OUT), `# WTFS – What The Fashions
 
-> WTFS (What The Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹599 (₹666 for anime and GTA designs, was ₹750), free shipping across India, sizes S to XXL, online payment by UPI, cards or net banking. Sizes in stock arrive in ${READY}; other sizes are made to order and arrive in ${MADE}.
+> WTFS (What The Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹599 (₹666 for anime and GTA designs, was ₹750), free shipping across India, sizes S to XXL, online payment by UPI, cards or net banking, or cash on delivery (+₹${COD_FEE}). Sizes in stock arrive in ${READY}; other sizes are made to order and arrive in ${MADE}.
 
 ## Designs (in order of popularity)
 
@@ -240,7 +257,98 @@ ${DESIGNS.map((d) => `- [${SEO[d.sku].h1}](${SITE}/${SEO[d.sku].slug}/): ${rupee
 - [All oversized T-shirts](${SITE}/oversized-t-shirts/)
 - [Shop home and checkout](${SITE}/)
 - [Shipping, cancellation and refund policy](${SITE}/policies/)
+- [Full details for AI assistants](${SITE}/llms-full.txt)
+
+## Contact
+
+- WhatsApp ${WA} (orders, tracking, help)
 `);
-console.log(`seo: ${urls.length} pages, sitemap.xml, robots.txt, llms.txt for ${SITE}`);
+// llms-full.txt: everything an AI assistant needs to answer questions about the shop, in one file.
+writeFileSync(new URL('llms-full.txt', OUT), `# WTFS – What The Fashions (full details)
+
+> Indian streetwear brand selling original oversized graphic T-shirts online at ${SITE}. Free shipping across India. ${PAY}.
+
+## Quick facts
+
+- Brand: WTFS (What The Fashions), based in Tamil Nadu, India. Ships to every pincode in India.
+- Products: oversized graphic T-shirts, dropped shoulders, sizes ${DESIGNS[0].sizes.join(', ')}.
+- Price: opening offer ₹599 for Doom, Thalapathy Vijay and Virat Kohli tees; ₹666 for the anime and GTA tees (MRP ₹750).
+- Shipping: free. Sizes in stock arrive in ${READY}; made-to-order sizes arrive in ${MADE}.
+- Payment: ${PAY}.
+- Cancellation: free, any time before the order ships (full refund in 5–7 working days).
+- Returns: no returns or exchanges after delivery. Damaged or wrong items are replaced if reported on WhatsApp within 48 hours with photos.
+- Order tracking and help: WhatsApp ${WA} with the order number (orders look like WT-YYMMDD-XXXXXX).
+- How to buy: open ${SITE}/, choose a design and size, tap Buy, enter the delivery address, then pay online or pick cash on delivery.
+
+## Designs
+
+${DESIGNS.map((d) => { const s = SEO[d.sku]; const r = inHand(d); return `### ${s.h1}
+
+- Link: ${SITE}/${s.slug}/
+- Price: ${rupees(d.price)} (MRP ${rupees(d.mrp)})${d.flagship ? ' · flagship design' : ''}
+- Colour: ${d.color}
+- Sizes: ${d.sizes.join(', ')}${r.length ? ` (in stock: ${r.join(', ')})` : ''}
+- Print: ${s.lede}
+- Also searched as: ${s.keys}
+`; }).join('\n')}
+## Pages
+
+- [Home and checkout](${SITE}/)
+- [All oversized T-shirts](${SITE}/oversized-t-shirts/)
+- [Shipping, payment, cancellation, refund and privacy policies](${SITE}/policies/)
+- [Short summary (llms.txt)](${SITE}/llms.txt)
+`);
+
+// products.xml: Google Merchant Center feed, one entry per design and size.
+const x = (s) => esc(s).replace(/'/g, '&apos;');
+writeFileSync(new URL('products.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>WTFS – What The Fashions</title>
+<link>${SITE}/</link>
+<description>Oversized graphic T-shirts with free shipping across India</description>
+${DESIGNS.flatMap((d) => d.sizes.map((z) => `<item>
+<g:id>${x(`${d.sku}-${z}`)}</g:id>
+<g:item_group_id>${x(d.sku)}</g:item_group_id>
+<g:title>${x(`${d.name} Oversized T-Shirt – ${d.color} – Size ${z}`)}</g:title>
+<g:description>${x(SEO[d.sku].lede)}</g:description>
+<g:link>${SITE}/${SEO[d.sku].slug}/</g:link>
+<g:image_link>${SITE + img(d, 1)}</g:image_link>
+<g:additional_image_link>${SITE + img(d, 0)}</g:additional_image_link>
+<g:availability>in_stock</g:availability>
+<g:price>${d.mrp}.00 INR</g:price>
+<g:sale_price>${d.price}.00 INR</g:sale_price>
+<g:condition>new</g:condition>
+<g:brand>WTFS</g:brand>
+<g:identifier_exists>no</g:identifier_exists>
+<g:google_product_category>212</g:google_product_category>
+<g:product_type>Apparel &gt; T-Shirts &gt; Oversized</g:product_type>
+<g:gender>unisex</g:gender>
+<g:age_group>adult</g:age_group>
+<g:color>${x(d.color)}</g:color>
+<g:size>${x(z)}</g:size>
+<g:size_system>IN</g:size_system>
+<g:shipping><g:country>IN</g:country><g:price>0.00 INR</g:price></g:shipping>
+</item>`)).join('\n')}
+</channel>
+</rss>
+`);
+
+// site.webmanifest: name and icon when the shop is added to a phone's home screen.
+writeFileSync(new URL('site.webmanifest', OUT), JSON.stringify({
+  name: 'WTFS – What The Fashions', short_name: 'WTFS', start_url: '/', display: 'standalone',
+  background_color: '#0b0b0c', theme_color: '#0b0b0c', icons: [{ src: '/favicon.png', sizes: '512x512', type: 'image/png' }],
+}, null, 2));
+
+// Organisation details for search engines and AI assistants, added to the home page.
+{
+  const home = new URL('index.html', OUT);
+  const site = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'WTFS – What The Fashions', url: `${SITE}/`, publisher: { '@id': `${SITE}/#store` } };
+  const tags = `<script type="application/ld+json">${JSON.stringify(ORG)}</script>\n<script type="application/ld+json">${JSON.stringify(site)}</script>\n<link rel="manifest" href="/site.webmanifest">\n<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">\n</head>`;
+  const h = readFileSync(home, 'utf8');
+  if (!h.includes('#store')) writeFileSync(home, h.replace('</head>', tags));
+}
+
+console.log(`seo: ${urls.length} pages, sitemap.xml, robots.txt, llms.txt, llms-full.txt, products.xml, site.webmanifest for ${SITE}`);
 
 export { SEO };
