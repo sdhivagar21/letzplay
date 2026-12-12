@@ -14,55 +14,14 @@ const FLAG_SIZES = '(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 600px';
 // Links scroll inside the page (the header stays on screen while they do).
 const jump = (id) => (e) => { e.preventDefault(); goTo(id); };
 
-/* ------------------------------------------------------------------
-   Header logo that draws itself when the page opens, in place:
-   the dot grows into a ball, the ball becomes the hanger hook, the
-   hanger and the A appear, the red slash cuts in, U-R-A and WEARS
-   follow. It uses the same layers as the old full-screen intro
-   (/images/logo-wtfs/, all cut from one 1276 x 522 box).
-   Reduced motion: the finished logo shows straight away.
-   ------------------------------------------------------------------ */
-const LOGO_LAYERS = ['arms', 'a', 'red', 'u', 'r', 'a2', 'wears', 'hook'];
-const LOGO_RUN = 3600;   // ms until the animation has finished
-
+/* Header logo (WTFS – What Their Fashions). It wipes in from the left
+   when the page opens. Reduced motion:
+   it simply shows. */
 function HeaderLogo() {
-  const [phase, setPhase] = useState(() => (
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'done' : 'load'
-  ));
-  const boxRef = useRef(null);
-
-  useEffect(() => {
-    if (phase !== 'load') return undefined;
-    let live = true;
-    let timer = 0;
-    // Start only once every layer is decoded, so no part pops in late.
-    const giveUp = setTimeout(() => { if (live) setPhase('done'); }, 2500);
-    const imgs = [...(boxRef.current?.querySelectorAll('img.intro__layer') || [])];
-    Promise.all(imgs.map((img) => (img.decode ? img.decode() : Promise.resolve())))
-      .then(() => {
-        if (!live) return;
-        clearTimeout(giveUp);
-        setPhase('go');
-        timer = setTimeout(() => { if (live) setPhase('done'); }, LOGO_RUN);
-      })
-      .catch(() => { if (live) setPhase('done'); });
-    return () => { live = false; clearTimeout(giveUp); clearTimeout(timer); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
-    <span className={`hlogo is-${phase}`} ref={boxRef}>
-      <img className="hlogo__final" src="/images/wtfs-logo.webp" alt="" width="900" height="368"
+    <span className="hlogo is-done">
+      <img className="hlogo__final" src="/images/wtfs-logo.webp" alt="" width="900" height="261"
            onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = '/images/wtfs-logo.png'; } }} />
-      {phase !== 'done' && (
-        <span className="hlogo__box" aria-hidden="true">
-          <span className="intro__ball" />
-          {LOGO_LAYERS.map((k) => (
-            <img key={k} className={`intro__layer intro__layer--${k}`} src={`/images/logo-wtfs/${k}.webp`}
-                 alt="" width="1276" height="522" draggable="false" />
-          ))}
-        </span>
-      )}
     </span>
   );
 }

@@ -1,5 +1,5 @@
 /* =========================================================
-   WTFS (What The Fashions) — design system
+   WTFS (What Their Fashions) — design system
    Quiet, editorial storefront: warm neutrals, square corners,
    edge-to-edge photography, heavy uppercase headings.
    Type: Archivo (headings) + Inter (text).
@@ -1253,7 +1253,7 @@ body { background: var(--jet); }
   .pcard__flip.is-back .pcard__img--front { opacity: 0; }
 }
 /* header logo: draws itself in place when the page opens (ShopHero.jsx, HeaderLogo) */
-.hlogo { position: relative; display: block; height: 50px; margin: -4px 0; aspect-ratio: 1276 / 522; }
+.hlogo { position: relative; display: block; height: 40px; margin: 0; aspect-ratio: 900 / 261; }
 .shead__logo .hlogo__final { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity .25s ease; }
 .hlogo:not(.is-done) .hlogo__final { opacity: 0; }
 .hlogo__box { position: absolute; inset: 0; transform-origin: 0 0; transform: translateX(16%); }
@@ -1269,7 +1269,7 @@ body { background: var(--jet); }
 .hlogo.is-go .intro__layer--a2 { animation: intro-letter .5s cubic-bezier(.2, .8, .2, 1) 2.58s both; }
 .hlogo.is-go .intro__layer--wears { animation: intro-open .6s cubic-bezier(.2, .7, .2, 1) 2.9s both; }
 @keyframes hlogo-slide { from { transform: translateX(16%); } to { transform: none; } }
-@media (max-width: 560px) { .hlogo { height: 42px; margin: -5px 0 -5px -6px; } }
+@media (max-width: 560px) { .hlogo { height: 30px; margin: 0; } }
 
 /* =========================================================
    DROP FILM  (Reels.jsx)
@@ -1799,3 +1799,15 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 .lead__opt span { display: grid; gap: 3px; }
 .lead__opt b { font-size: 15px; }
 .lead__opt i { font-style: normal; font-size: 13px; opacity: .7; }
+
+/* New WTFS logo (2026-12-13): wipes in from the left, */
+.shead__logo .hlogo__final { animation: hlogo-wipe .9s cubic-bezier(.65, 0, .35, 1) .15s both; }
+@keyframes hlogo-wipe { from { clip-path: inset(0 100% 0 0); opacity: .3; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .shead__logo .hlogo__final { animation: none; } }
+/* Phones: logo, menu, search and cart all fit on one line */
+@media (max-width: 560px) {
+  .shead { gap: 8px; }
+  .shead__nav { gap: 10px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .shead__nav::-webkit-scrollbar { display: none; }
+  .shead__nav a { font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+}

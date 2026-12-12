@@ -126,7 +126,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   for (const d of DESIGNS) {
     const row = stock?.[d.sku] || {};
     const have = d.sizes.filter((z) => row[z] > 0).map((z) => `${z} ${row[z]}`);
-    L.push(`- ${d.name}: ${have.join(', ') || 'none (made to order, 5-8 days)'}`);
+    L.push(`- ${d.name}: ${have.join(', ') || 'none (made to order)'}`);
   }
   L.push('');
   L.push('OTHER');

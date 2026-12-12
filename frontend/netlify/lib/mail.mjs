@@ -9,7 +9,7 @@ import nodemailer from 'nodemailer';
 export const mailReady = () => Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 export const OWNER = () => process.env.GMAIL_USER;
 
-const BRAND = 'WTFS – What The Fashions';
+const BRAND = 'WTFS – What Their Fashions';
 let transport;
 const tx = () => (transport ||= nodemailer.createTransport({
   service: 'gmail',

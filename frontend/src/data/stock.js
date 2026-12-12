@@ -13,8 +13,8 @@ export const START_STOCK = {
   'virat-18': { M: 1, L: 1 },
 };
 
-export const READY = '2–3 days';
-export const MADE = '5–8 days';
+export const READY = '1–3 days';
+export const MADE = '1–3 days';   // owner, 2026-12-13: one promise for every size
 
 export const inHand = (stock, sku, size) => (stock?.[sku]?.[size] || 0) > 0;
 export const deliveryFor = (stock, sku, size) => (inHand(stock, sku, size) ? READY : MADE);

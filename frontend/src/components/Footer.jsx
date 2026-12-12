@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="site-footer site-footer--dark sfoot" id="contact">
       <div className="sfoot__row">
         <div className="sfoot__brand" id="about">
-          <img src="/images/wtfs-logo.webp" alt="WTFS – What The Fashions" width="900" height="368" loading="lazy" decoding="async" />
+          <img src="/images/wtfs-logo.webp" alt="WTFS – What Their Fashions" width="900" height="261" loading="lazy" decoding="async" />
           <p>Original designs. Oversized comfort. Wear your identity.</p>
         </div>
         {hasContact && (
@@ -30,7 +30,7 @@ export default function Footer() {
       <nav className="sfoot__shop" aria-label="Designs">
         {SEO_PAGES.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
       </nav>
-      <p className="sfoot__copy">© {year} WTFS · What The Fashions</p>
+      <p className="sfoot__copy">© {year} WTFS · What Their Fashions</p>
     </footer>
   );
 }
