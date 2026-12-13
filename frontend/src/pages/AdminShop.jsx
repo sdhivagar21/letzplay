@@ -73,6 +73,14 @@ export default function AdminShop({ adminKey }) {
     catch (e) { setMsg(e.message); } finally { setBusy(''); }
   };
 
+  const resetAll = async () => {
+    const t = window.prompt('This deletes ALL orders, stock counts and visitor stats, and cannot be undone. Type RESET to continue.');
+    if (t !== 'RESET') return;
+    setBusy('reset'); setMsg('');
+    try { const d = await call('POST', { action: 'reset', confirm: 'RESET' }); setMsg(d.message); setOrders([]); setStock(d.stock); setDraft(JSON.parse(JSON.stringify(d.stock))); }
+    catch (e) { setMsg(e.message); } finally { setBusy(''); }
+  };
+
   const dirty = stock && JSON.stringify(draft) !== JSON.stringify(stock);
   const waiting = orders.filter((o) => o.status === 'payment-check').length;
   // checkouts where the customer never tapped "I've paid": keep the last 7 days, apart from the rest
@@ -153,8 +161,12 @@ export default function AdminShop({ adminKey }) {
       <div className="row-actions"><button type="button" className="btn btn--line" onClick={load} disabled={busy === 'load'}>{busy === 'load' ? 'Loading…' : 'Refresh orders'}</button></div>
 
       <h2 className="h-display h-2 admin__sub">Site report</h2>
-      <p className="tiny muted">A report of visits, sections reached, buying steps, sales and stock is emailed to you every 3 days at 9 AM. This button sends one now (last 3 days) without changing the schedule.</p>
+      <p className="tiny muted">A report of visits, sections reached, buying steps, sales and stock is emailed to you every day at 12 noon (India time) for the day before. This button sends yesterday's report now.</p>
       <div className="row-actions"><button type="button" className="btn btn--line" onClick={sendReport} disabled={busy === 'report'}>{busy === 'report' ? 'Sending…' : 'Send report now'}</button></div>
+
+      <h2 className="h-display h-2 admin__sub">Start fresh</h2>
+      <p className="tiny muted">Deletes every order, stock count and visitor stat, so all numbers count from now. Cannot be undone.</p>
+      <div className="row-actions"><button type="button" className="btn btn--line" onClick={resetAll} disabled={busy === 'reset'}>{busy === 'reset' ? 'Clearing…' : 'Reset all data'}</button></div>
     </div>
   );
 }

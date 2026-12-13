@@ -68,6 +68,19 @@ export default async (req, context) => {
       }
       return json({ order, stock, emailed, mail: mailReady() });
     }
+    if (b.action === 'reset') {
+      // Launch reset (owner, 2026-12-14): wipes every order, stock count and
+      // visitor stat so all numbers start from the official launch. Needs RESET typed.
+      if (b.confirm !== 'RESET') return json({ message: 'Type RESET to confirm.' }, 400);
+      const { getStore } = await import('@netlify/blobs');
+      let gone = 0;
+      for (const name of ['shop', 'analytics', 'stats']) {
+        const st = getStore({ name, consistency: 'strong' });
+        const { blobs } = await st.list();
+        for (const x of blobs) { await st.delete(x.key); gone += 1; }
+      }
+      return json({ message: `Everything cleared (${gone} items). Counting starts now.`, stock: await readStock(s), orders: [] });
+    }
     if (b.action === 'report') {
       // send the report now (a test copy; the 3-day schedule is not moved)
       const r = await sendReport({ force: true });
