@@ -9,7 +9,7 @@ const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
 // Opening offer, used everywhere a price is shown (hero cards, rail, showcase, order form).
 export const MRP = 750;     // shown crossed out
-export const PRICE = 599;   // what the customer pays; shipping is free
+export const PRICE = 499;   // what the customer pays; shipping is free
 export const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
 // tryOn: what the live AI try-on is told to draw, with the front or the back

@@ -7,7 +7,7 @@ import { DeliveryNote, SoldOut, useInHand } from './Delivery.jsx';
 import { track, trackOnce } from '../track.js';
 import LOGO_SVG from '../assets/wtfs-logo.svg?raw';
 
-// Discount shown on each card, from that tee's own price (599 -> 20%, 666 -> 11%).
+// Discount shown on each card, from that tee's own price (499 -> 33%, 666 -> 11%).
 const offFor = (d) => Math.round((1 - d.price / d.mrp) * 100);
 const CARD_SIZES = '(max-width: 720px) 92vw, (max-width: 1100px) 31vw, 400px';
 const FLAG_SIZES = '(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 600px';

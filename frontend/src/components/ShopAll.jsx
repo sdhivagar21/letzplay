@@ -37,7 +37,7 @@ export default function ShopAll() {
     <section className="sall" id="shop-all" aria-labelledby="sall-title">
       <div className="sall__head">
         <h2 className="sall__title" id="sall-title">Shop <span>all</span></h2>
-        <p className="sall__lede">Every design in the drop. Opening offer from ₹599 with free shipping.</p>
+        <p className="sall__lede">Every design in the drop. Opening offer from ₹499 with free shipping.</p>
       </div>
 
       <div className="sall__tools">
