@@ -1,7 +1,7 @@
 import { sendReport } from '../lib/analytics.mjs';
 
-// Runs every day at 9:00 AM India time (03:30 UTC) and emails the report
-// when 3 days have passed since the last one.
+// Runs on Netlify's servers every day at 12:00 noon India time (06:30 UTC)
+// and emails the owner yesterday's report. No computer needs to be on.
 export default async () => {
   try {
     const r = await sendReport();
@@ -11,4 +11,4 @@ export default async () => {
   }
 };
 
-export const config = { schedule: '30 3 * * *' };
+export const config = { schedule: '30 6 * * *' };

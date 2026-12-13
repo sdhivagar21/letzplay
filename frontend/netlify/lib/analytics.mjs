@@ -79,6 +79,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   const live = inRange.filter((o) => o.status !== 'cancelled' && o.status !== 'awaiting-payment');
   const unconfirmed = inRange.filter((o) => o.status === 'awaiting-payment').length;
   const paid = live.filter((o) => o.status === 'paid' || o.status === 'shipped');
+  const cod = live.filter((o) => o.cod).length;
   const revenue = live.reduce((n, o) => n + o.total, 0);
   const waiting = orders.filter((o) => !o.test && o.status === 'payment-check').length;
   const sold = {};
@@ -88,8 +89,8 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   const sessions = E('session');
 
   const L = [];
-  L.push(`WTFS (WHAT THE FASHIONS) - SITE REPORT`);
-  L.push(`${days[0]} to ${days[days.length - 1]} (${days.length} days)`);
+  L.push(`WTFS (WHAT THEIR FASHIONS) - DAILY SITE REPORT`);
+  L.push(days.length === 1 ? `${days[0]} (full day, India time)` : `${days[0]} to ${days[days.length - 1]} (${days.length} days)`);
   L.push('');
   L.push('VISITORS');
   L.push(`- Visitors (one per browser per day): ${visitCount}`);
@@ -115,7 +116,7 @@ export const buildReport = async ({ days, orders, stock, visits }) => {
   }
   L.push('');
   L.push('SALES');
-  L.push(`- Orders: ${live.length} (paid or shipped ${paid.length}, cancelled ${inRange.length - live.length})`);
+  L.push(`- Orders: ${live.length} (paid online or shipped ${paid.length}, cash on delivery ${cod}, cancelled ${inRange.length - live.length})`);
   L.push(`- Order value: ${rs(revenue)}`);
   L.push(`- Best sellers: ${top(sold, 5).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`);
   L.push(`- Sizes sold: ${top(sizes).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`);
@@ -149,9 +150,9 @@ export const sendReport = async ({ force = false } = {}) => {
   const last = await a.get('report/last', { type: 'json' });
   const today = dayKey();
   const sinceDays = last?.day ? Math.round((Date.parse(today) - Date.parse(last.day)) / 864e5) : 99;
-  if (!force && sinceDays < 3) return { sent: false, why: `last report ${sinceDays} days ago` };
-  // the report covers the 3 full days before today
-  const days = [3, 2, 1].map((n) => dayKey(n));
+  if (!force && sinceDays < 1) return { sent: false, why: `last report ${sinceDays} days ago` };
+  // the report covers yesterday (a full day, India time)
+  const days = [dayKey(1)];
   const shopStore = gs({ name: 'shop', consistency: 'strong' });
   const { blobs } = await shopStore.list({ prefix: 'order/' });
   const orders = (await Promise.all(blobs.map((b) => shopStore.get(b.key, { type: 'json' })))).filter(Boolean);
@@ -159,7 +160,7 @@ export const sendReport = async ({ force = false } = {}) => {
   const visits = await gs({ name: 'stats', consistency: 'strong' }).get('visits', { type: 'json' });
   const report = await buildReport({ days, orders, stock, visits });
   const nice = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const period = `WTFS site report ${nice(days[0])} to ${nice(days[2])}`;
+  const period = `WTFS daily report – ${nice(days[0])}`;
   // Gmail when it is set up (lands in the inbox); otherwise the "site-report" form's email alert.
   const { mailReady, sendMail, OWNER } = await import('./mail.mjs');
   let ok = false;
