@@ -182,7 +182,7 @@ ${foot}`);
 <main>
 <p class="crumbs"><a href="/">Home</a> / Oversized T-shirts</p>
 <h1>Oversized graphic T-shirts</h1>
-<p class="lede" style="margin:14px 0 26px;max-width:720px">Original oversized tees with loud back prints, led by our flagship Doom tee. Opening offer ₹499 (₹666 for anime and GTA designs), free shipping across India, sizes S to XXL, pay by UPI or cash on delivery.</p>
+<p class="lede" style="margin:14px 0 26px;max-width:720px">Original oversized tees with loud back prints, led by our flagship Doom tee. Opening offer ₹499 on every tee, free shipping across India, sizes S to XXL, pay by UPI or cash on delivery.</p>
 <div class="grid">${DESIGNS.map(card).join('')}</div>
 </main>
 ${foot}`);
@@ -246,7 +246,7 @@ Disallow: /payment-success`).join('\n\n')}\n\nUser-agent: *\nAllow: /\nDisallow:
 // llms.txt: a plain summary of the shop for AI assistants (llmstxt.org).
 writeFileSync(new URL('llms.txt', OUT), `# WTFS – What Their Fashions
 
-> WTFS (What Their Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹499 (₹666 for anime and GTA designs, was ₹750), free shipping across India, sizes S to XXL, online payment by UPI, cards or net banking, or cash on delivery (+₹${COD_FEE}). Delivery in ${READY}.
+> WTFS (What Their Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹499 on every tee (was ₹750), free shipping across India, sizes S to XXL, online payment by UPI, cards or net banking, or cash on delivery (+₹${COD_FEE}). Delivery in ${READY}.
 
 ## Designs (in order of popularity)
 
@@ -272,7 +272,7 @@ writeFileSync(new URL('llms-full.txt', OUT), `# WTFS – What Their Fashions (fu
 
 - Brand: WTFS (What Their Fashions), based in Tamil Nadu, India. Ships to every pincode in India.
 - Products: oversized graphic T-shirts, dropped shoulders, sizes ${DESIGNS[0].sizes.join(', ')}.
-- Price: opening offer ₹499 for Doom, Thalapathy Vijay and Virat Kohli tees; ₹666 for the anime and GTA tees (MRP ₹750).
+- Price: opening offer ₹499 for every tee (MRP ₹750).
 - Shipping: free. Delivery in ${READY} for every size.
 - Payment: ${PAY}.
 - Cancellation: free, any time before the order ships (full refund in 5–7 working days).

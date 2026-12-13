@@ -44,11 +44,11 @@ export const RAIL_DESIGNS = {
   nothing: design('nothing-happened', 'Nothing Happened', 'Cream', 'nothing', '#c8102e', {
     front: `${tee('cream')}, small black typewriter text "nothing happened." above three thin swords on the left chest`,
     back: `${tee('cream')}, a large black ink sketch of a scarred swordsman with crossed arms under typewriter text "nothing happened."`,
-  }, 666, { category: 'Anime', words: 'nothing happened anime swordsman zoro one piece cream' }),
+  }, PRICE, { category: 'Anime', words: 'nothing happened anime swordsman zoro one piece cream' }),
   gta: design('grand-theft-auto', 'Grand Theft Auto', 'Washed black', 'gta', '#c8102e', {
     front: `${tee('washed-black')}, a small white stacked "grand theft auto" logo with a pink and purple stripe on the left chest`,
     back: `${tee('washed-black')}, a large retro sunset print with palm trees, a purple muscle car, a couple and the "grand theft auto" logo`,
-  }, 666, { category: 'Gaming', words: 'grand theft auto gta vice city gaming sunset' }),
+  }, PRICE, { category: 'Gaming', words: 'grand theft auto gta vice city gaming sunset' }),
 };
 
 // Every list on the site follows this order: Doom (flagship), Thalapathy
