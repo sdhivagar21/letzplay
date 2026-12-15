@@ -127,7 +127,7 @@ const productLd = (d, url) => ({
   '@context': 'https://schema.org', '@type': 'Product',
   name: `${d.name} oversized T-shirt`, description: SEO[d.sku].lede, brand: { '@type': 'Brand', name: 'WTFS', alternateName: 'What Their Fashions' },
   color: d.color, material: '100% cotton', category: 'Apparel > Shirts & Tops > T-Shirts', size: d.sizes,
-  image: [SITE + img(d, 1), SITE + img(d, 0)], url,
+  image: [SITE + img(d, 1), SITE + img(d, 0), ...(d.gallery || []).map((g) => `${SITE}${g.src}.webp`)], url,
   offers: {
     '@type': 'Offer', url, price: String(d.price), priceCurrency: 'INR', availability: d.soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
     seller: { '@id': `${SITE}/#store` }, hasMerchantReturnPolicy: ORG.hasMerchantReturnPolicy,
@@ -151,7 +151,7 @@ for (const d of DESIGNS) {
 <main>
 <p class="crumbs"><a href="/">Home</a> / <a href="/oversized-t-shirts/">Oversized T-shirts</a> / ${esc(d.name)}</p>
 <article class="prod">
-<div class="pics"><img src="${img(d, 1)}" alt="${esc(d.name)} oversized T-shirt, back print" width="760" height="950" fetchpriority="high"><img src="${img(d, 0, true)}" alt="${esc(d.name)} oversized T-shirt, front" width="480" height="600" loading="lazy"></div>
+<div class="pics"><img src="${img(d, 1)}" alt="${esc(d.name)} oversized T-shirt, back print" width="760" height="950" fetchpriority="high"><img src="${img(d, 0, true)}" alt="${esc(d.name)} oversized T-shirt, front" width="480" height="600" loading="lazy">${(d.gallery || []).map((g) => `<img src="${g.src}.webp" alt="${esc(g.alt)}" width="1080" height="1350" loading="lazy">`).join('')}</div>
 <div>
 ${d.flagship ? '<span class="flag">Flagship</span>' : ''}
 <h1>${esc(s.h1)}</h1>
@@ -317,7 +317,7 @@ ${DESIGNS.flatMap((d) => d.sizes.map((z) => `<item>
 <g:description>${x(SEO[d.sku].lede)}</g:description>
 <g:link>${SITE}/${SEO[d.sku].slug}/</g:link>
 <g:image_link>${SITE + img(d, 1)}</g:image_link>
-<g:additional_image_link>${SITE + img(d, 0)}</g:additional_image_link>
+<g:additional_image_link>${SITE + img(d, 0)}</g:additional_image_link>${(d.gallery || []).map((g) => `\n<g:additional_image_link>${SITE}${g.src}.webp</g:additional_image_link>`).join('')}
 <g:availability>${d.soldOut ? 'out_of_stock' : 'in_stock'}</g:availability>
 <g:price>${d.mrp}.00 INR</g:price>
 <g:sale_price>${d.price}.00 INR</g:sale_price>

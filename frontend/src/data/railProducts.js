@@ -19,7 +19,7 @@ export const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 // soldOut: true shows the tee everywhere but it cannot be picked, carted or ordered
 // (the server refuses it too). Remove it to sell the tee again.
 const design = (sku, name, color, slug, accent, tryOn, price = PRICE, shop = {}) => ({
-  ...shop,                               // flagship, soldOut, category, words (for search)
+  ...shop,                               // flagship, soldOut, category, gallery (extra photos), words (for search)
   sku, name, color, accent,              // accent: colour of the picked size and "In your picks"
   sizes: SIZES,
   price,                                 // the price paid (defaults to the opening offer)
@@ -42,7 +42,12 @@ export const RAIL_DESIGNS = {
   virat: design('virat-18', 'Virat Kohli', 'Navy', 'virat', '#c8102e', {
     front: `${tee('navy')}, a small white "VIRAT" and "18" print on the left chest`,
     back: `${tee('navy')}, a large print of a cricketer in a white number 18 jersey raising two fingers, under "VIRAT" and a big gold-outlined 18`,
-  }, PRICE, { category: 'Cricket', words: 'virat kohli 18 cricket india king' }),
+  }, PRICE, { category: 'Cricket', gallery: [
+    { src: '/images/gallery/virat-model-back', alt: 'Model wearing the navy Virat Kohli 18 oversized tee, back print' },
+    { src: '/images/gallery/virat-model-both', alt: 'Model wearing the Virat Kohli tee, front and back side by side' },
+    { src: '/images/gallery/virat-hanger-back', alt: 'Virat Kohli tee on a hanger, back print' },
+    { src: '/images/gallery/virat-hanger-front', alt: 'Virat Kohli tee on a hanger, front with VIRAT 18 on the chest' },
+  ], words: 'virat kohli 18 cricket india king' }),
   nothing: design('nothing-happened', 'Nothing Happened', 'Cream', 'nothing', '#c8102e', {
     front: `${tee('cream')}, small black typewriter text "nothing happened." above three thin swords on the left chest`,
     back: `${tee('cream')}, a large black ink sketch of a scarred swordsman with crossed arms under typewriter text "nothing happened."`,

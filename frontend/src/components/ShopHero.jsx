@@ -4,6 +4,7 @@ import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { HERO_DESIGNS, PRICE, MRP, FABRIC, rupees } from '../data/railProducts.js';
 import { hasContact } from '../data/site.js';
 import { DeliveryNote, SoldOut, useInHand } from './Delivery.jsx';
+import { GalleryStrip } from './Gallery.jsx';
 import { track, trackOnce } from '../track.js';
 import LOGO_SVG from '../assets/wtfs-logo.svg?raw';
 
@@ -148,6 +149,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
         </div>
       </div>
 
+      <GalleryStrip design={design} />
       <div className="pcard__body">
         {design.flagship && <p className="pcard__kicker">The flagship drop</p>}
         <h3 className="pcard__name">{design.name}</h3>
