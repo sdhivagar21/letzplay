@@ -11,7 +11,7 @@
    Change SITE when the shop moves to its own domain.
    ------------------------------------------------------------------ */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { DESIGNS, rupees } from '../src/data/railProducts.js';
+import { DESIGNS, FABRIC, rupees } from '../src/data/railProducts.js';
 import { READY, MADE, START_STOCK } from '../src/data/stock.js';
 
 const SITE = (process.env.SITE_URL || 'https://wtfs.in').replace(/\/$/, '');
@@ -115,6 +115,7 @@ const faq = (d) => {
   const items = [
     ['What does it cost?', `${rupees(d.price)} (was ${rupees(d.mrp)}), with free shipping across India.`],
     ['How fast is delivery?', READY === MADE ? `Every size arrives in ${READY}, with free shipping.` : ready.length ? `Sizes ${ready.join(', ')} are in stock and arrive in ${READY}. Other sizes are made to order and arrive in ${MADE}.` : `Made to order, delivered in ${MADE}.`],
+    ['What is it made of?', `${FABRIC.join(', ')}.`],
     ['Which sizes are there?', `${d.sizes.join(', ')}, in an oversized fit with dropped shoulders.`],
     ['How do I pay?', `Pay online at checkout through Cashfree Payments: UPI (GPay, PhonePe, Paytm), debit or credit card, net banking or wallets. Cash on delivery is also available for ₹${COD_FEE} extra.`],
     ['Can I return or exchange it?', 'You can cancel any time before it ships for a full refund. Once delivered, orders cannot be returned or exchanged; a damaged or wrong item is replaced if you message us within 48 hours.'],
@@ -125,7 +126,7 @@ const faq = (d) => {
 const productLd = (d, url) => ({
   '@context': 'https://schema.org', '@type': 'Product',
   name: `${d.name} oversized T-shirt`, description: SEO[d.sku].lede, brand: { '@type': 'Brand', name: 'WTFS', alternateName: 'What Their Fashions' },
-  color: d.color, category: 'Apparel > Shirts & Tops > T-Shirts', size: d.sizes,
+  color: d.color, material: '100% cotton', category: 'Apparel > Shirts & Tops > T-Shirts', size: d.sizes,
   image: [SITE + img(d, 1), SITE + img(d, 0)], url,
   offers: {
     '@type': 'Offer', url, price: String(d.price), priceCurrency: 'INR', availability: d.soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
@@ -160,6 +161,7 @@ ${d.flagship ? '<span class="flag">Flagship</span>' : ''}
 <li><b>Free shipping</b> across India</li>
 <li><b>Sizes:</b> ${d.sizes.join(', ')} · oversized fit · delivery in ${READY}</li>
 <li><b>Colour:</b> ${esc(d.color)}</li>
+<li><b>Fabric:</b> ${FABRIC.join(' · ')}</li>
 <li><b>Pay online:</b> UPI, cards, net banking, wallets (Cashfree) · or <b>cash on delivery</b> (+₹${COD_FEE})</li>
 </ul>
 ${d.soldOut ? `<p class="buy" style="background:#333;cursor:default">Sold out · back soon</p> <a href="https://wa.me/916383174213?text=${encodeURIComponent(`Hi WTFS, please tell me when the ${d.name} tee is back in stock.`)}" style="display:inline-block;margin-left:12px">Notify me on WhatsApp</a>` : `<a class="buy" href="${buyHref(d)}">Choose size &amp; buy</a>`}
@@ -271,6 +273,7 @@ writeFileSync(new URL('llms-full.txt', OUT), `# WTFS – What Their Fashions (fu
 ## Quick facts
 
 - Brand: WTFS (What Their Fashions), based in Tamil Nadu, India. Ships to every pincode in India.
+- Fabric: ${FABRIC.join(', ')}.
 - Products: oversized graphic T-shirts, dropped shoulders, sizes ${DESIGNS[0].sizes.join(', ')}.
 - Price: opening offer ₹499 for every tee (MRP ₹750).
 - Shipping: free. Delivery in ${READY} for every size.
@@ -326,6 +329,7 @@ ${DESIGNS.flatMap((d) => d.sizes.map((z) => `<item>
 <g:gender>unisex</g:gender>
 <g:age_group>adult</g:age_group>
 <g:color>${x(d.color)}</g:color>
+<g:material>100% Cotton</g:material>
 <g:size>${x(z)}</g:size>
 <g:size_system>IN</g:size_system>
 <g:shipping><g:country>IN</g:country><g:price>0.00 INR</g:price></g:shipping>

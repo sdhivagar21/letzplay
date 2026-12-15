@@ -10,6 +10,8 @@ const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 // Opening offer, used everywhere a price is shown (hero cards, rail, showcase, order form).
 export const MRP = 750;     // shown crossed out
 export const PRICE = 499;   // what the customer pays; shipping is free
+// What every tee is made of (owner, 2026-12-15). Shown on the cards, product pages and Google data.
+export const FABRIC = ['100% cotton', '240 GSM heavyweight', 'Triple-stitched seams', 'Made in India'];
 export const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
 // tryOn: what the live AI try-on is told to draw, with the front or the back

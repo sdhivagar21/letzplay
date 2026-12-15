@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePicks, goTo, closeCheckout } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
-import { HERO_DESIGNS, PRICE, MRP, rupees } from '../data/railProducts.js';
+import { HERO_DESIGNS, PRICE, MRP, FABRIC, rupees } from '../data/railProducts.js';
 import { hasContact } from '../data/site.js';
 import { DeliveryNote, SoldOut, useInHand } from './Delivery.jsx';
 import { track, trackOnce } from '../track.js';
@@ -156,6 +156,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
           <s><span className="sr-only">Original price </span>{rupees(design.mrp)}</s>
           <span className="pcard__off">{offFor(design)}% off</span>
         </p>
+        <ul className="pcard__fabric" aria-label="Fabric">{FABRIC.map((f) => <li key={f}>{f}</li>)}</ul>
 
         {design.soldOut ? <SoldOut design={design} className="soldout--card" /> : (<>
         <fieldset className={`pcard__sizes ${needSize ? 'is-missing' : ''}`} aria-describedby={needSize ? errId : undefined}>

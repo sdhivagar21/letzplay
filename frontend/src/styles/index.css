@@ -1848,3 +1848,7 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 /* Phones: easy-to-tap small links */
 .soldout__notify { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
 @media (max-width: 720px) { .sfoot__shop a { display: inline-flex; align-items: center; min-height: 40px; } }
+
+/* Fabric facts under the price */
+.pcard__fabric { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; padding: 0; list-style: none; }
+.pcard__fabric li { padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: rgba(255, 255, 255, .78); }
