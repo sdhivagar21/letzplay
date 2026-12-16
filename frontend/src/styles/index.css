@@ -1643,21 +1643,21 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 }
 
 /* =========================================================
-   PRODUCT PRIORITY: Doom flagship, then Thalapathy Vijay and
+   PRODUCT PRIORITY: Virat Kohli (Black Sheep) first, then Thalapathy Vijay;
    Virat Kohli; everything else in Shop all.
    ========================================================= */
-/* header: Doom · Shop all · Contact, search, cart */
+/* header: Virat · Shop all · Contact, search, cart */
 .shead { grid-template-columns: auto 1fr auto auto; column-gap: clamp(10px, 2vw, 28px); }
 .shead__search { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -6px; border-radius: 50%; color: #ffffff; transition: background-color .2s ease; }
 .shead__search:hover { background: rgba(255, 255, 255, .1); }
-.shead__nav a[href="#card-doom"] { color: #ffffff; }
-.shead__nav a[href="#card-doom"]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--cherry); vertical-align: middle; transform: translateY(-1px); }
+.shead__nav a[href="#card-virat-18"] { color: #ffffff; }
+.shead__nav a[href="#card-virat-18"]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--cherry); vertical-align: middle; transform: translateY(-1px); }
 @media (max-width: 720px) {
   .shead { column-gap: 6px; }
   .shead__search { margin-right: -10px; }
 }
 @media (max-width: 380px) {
-  .shead__nav a[href="#card-doom"]::before { margin-right: 4px; }
+  .shead__nav a[href="#card-virat-18"]::before { margin-right: 4px; }
 }
 
 /* hero: the flagship card is the widest and the first thing seen */
@@ -1668,7 +1668,7 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
   .pcard--flagship .pcard__price b { font-size: clamp(28px, 2.4vw, 36px); }
 }
 .pcard--flagship { border-color: rgba(200, 16, 46, .55); box-shadow: 0 0 0 1px rgba(200, 16, 46, .25), 0 30px 80px -30px rgba(200, 16, 46, .45); }
-.pcard--flagship .pcard__media { background: radial-gradient(70% 70% at 50% 45%, #2b3a24 0%, #1a1f17 55%, #121412 100%); }
+.pcard--flagship .pcard__media { background: radial-gradient(70% 70% at 50% 45%, #26304a 0%, #171b28 55%, #111318 100%); }
 .pcard__badge--flag { background: var(--cherry); color: #ffffff; }
 .pcard__kicker { margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--cherry); }
 @media (max-width: 720px) { .pcard__kicker { font-size: 12px; } }
@@ -1716,7 +1716,7 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
 @media (max-width: 420px) {
   .shead__nav { gap: 10px; }
   .shead__nav a { font-size: 10.5px; letter-spacing: .08em; }
-  .shead__nav a[href="#card-doom"]::before { width: 5px; height: 5px; margin-right: 4px; }
+  .shead__nav a[href="#card-virat-18"]::before { width: 5px; height: 5px; margin-right: 4px; }
   .shead__logo img, .shead__logo svg { max-width: 64px; }
 }
 @media (max-width: 420px) {
@@ -1835,7 +1835,7 @@ img[data-tee][draggable="true"] { -webkit-user-drag: element; cursor: grab; }
   .shead__nav a { font-size: 10px; letter-spacing: .05em; white-space: nowrap; }
 }
 /* Small phones: the Doom card is first on the page, so its menu link can go */
-@media (max-width: 379px) { .shead__nav a[href="#card-doom"] { display: none; } }
+@media (max-width: 379px) { .shead__nav a[href="#card-virat-18"] { display: none; } }
 
 /* Sold-out tees: shown, but no sizes or buy buttons */
 .pcard__badge--sold { background: #2a2a2e; color: #ffffff; border: 1px solid rgba(255, 255, 255, .25); }

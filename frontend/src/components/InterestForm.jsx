@@ -48,7 +48,7 @@ const check = (f, count) => {
 /* Checkout. Step 1: details (the order is saved). Step 2: pay through
    Cashfree (UPI, cards, net banking, wallets); the order is confirmed by
    the server once Cashfree says it is paid. */
-// Recommended next: Doom first, then Thalapathy Vijay, then Virat Kohli,
+// Recommended next: Virat Kohli first, then Thalapathy Vijay (Doom is sold out),
 // skipping what is already in the cart. A tap goes to that tee's card to pick a size.
 function Suggest({ inCart }) {
   const items = HERO_DESIGNS.filter((d) => !d.soldOut && !inCart.includes(d.sku)).slice(0, 2);
@@ -61,7 +61,7 @@ function Suggest({ inCart }) {
           <li key={d.sku}>
             <button type="button" onClick={() => goTo(`card-${d.sku}`)}>
               <img src={imgSmall(d.images[1])} onError={imgFallback(d.images[1])} alt="" width="56" height="56" loading="lazy" decoding="async" />
-              <span><b>{d.name}</b>{d.flagship ? <em>Flagship</em> : null}<i>{rupees(d.price)} · choose size</i></span>
+              <span><b>{d.name}</b>{d.flagship ? <em>Black Sheep</em> : null}<i>{rupees(d.price)} · choose size</i></span>
             </button>
           </li>
         ))}

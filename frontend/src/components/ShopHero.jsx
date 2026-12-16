@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { usePicks, goTo, closeCheckout } from '../context/PicksContext.jsx';
 import { imgSrc, imgFallback, teeSrcSet } from '../img.js';
 import { HERO_DESIGNS, PRICE, MRP, FABRIC, rupees } from '../data/railProducts.js';
@@ -34,12 +34,12 @@ function HeaderLogo() {
    page so the cart count is always in reach. The cart is the same
    list as "your picks"; it opens the order form.
    ------------------------------------------------------------------ */
-// "Doom" brings the flagship card into view: the hero row swipes back to
+// "Virat" brings the lead (Black Sheep) card into view: the hero row swipes back to
 // it and the page scrolls so it sits just under the sticky header.
-const toDoom = (e) => {
+const toLead = (e) => {
   e.preventDefault();
   closeCheckout();
-  const card = document.getElementById('card-doom');
+  const card = document.getElementById('card-virat-18');
   if (!card) return;
   const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const behavior = calm ? 'auto' : 'smooth';
@@ -69,7 +69,7 @@ export function ShopTop() {
           <HeaderLogo />
         </a>
         <nav className="shead__nav" aria-label="Main">
-          <a href="#card-doom" onClick={toDoom}>Doom</a>
+          <a href="#card-virat-18" onClick={toLead}>Virat</a>
           <a href="#shop-all" onClick={jump('shop-all')}>Shop all</a>
           <a href={`#${contact}`} onClick={jump(contact)}>Contact</a>
         </nav>
@@ -130,7 +130,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
         {design.soldOut
           ? <span className="pcard__badge pcard__badge--sold">Sold out</span>
           : design.flagship
-          ? <span className="pcard__badge pcard__badge--flag">Flagship</span>
+          ? <span className="pcard__badge pcard__badge--flag">Black Sheep</span>
           : <span className="pcard__badge">Free shipping</span>}
         {/* tap the tee to flip it over: back print first, then the front */}
         <button type="button" className={`pcard__flip ${front ? '' : 'is-back'}`} onClick={() => { trackOnce('view', { s: design.sku }); setFront((v) => !v); }}
@@ -151,7 +151,7 @@ export function HeroCard({ design, index, anchor = true, eager = true }) {
 
       <GalleryStrip design={design} />
       <div className="pcard__body">
-        {design.flagship && <p className="pcard__kicker">The flagship drop</p>}
+        {design.flagship && <p className="pcard__kicker">The black sheep</p>}
         <h3 className="pcard__name">{design.name}</h3>
         <p className="pcard__price">
           <b>{rupees(design.price)}</b>
@@ -217,7 +217,7 @@ export default function ShopHero() {
     <section className="shero" id="shop" aria-labelledby="shero-title">
       <div className="shero__head">
         <h1 className="shero__title" id="shero-title">Not made to <span>blend in.</span></h1>
-        <p className="shero__lede">Led by <b>Doom</b>, our flagship tee. Original designs, oversized comfort.</p>
+        <p className="shero__lede">Led by <b>Virat Kohli</b>, the black sheep of the drop. Original designs, oversized comfort.</p>
       </div>
       <div className="shero__grid" ref={gridRef} onScroll={onScroll}>
         {HERO_DESIGNS.map((d, i) => <HeroCard key={d.sku} design={d} index={i} />)}

@@ -141,7 +141,7 @@ function PickBar() {
 }
 
 export default function Home() {
-  // Links like /#card-doom or /#shop-all (from the product pages) land on that spot.
+  // Links like /#card-virat-18 or /#shop-all (from the product pages) land on that spot.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (!/^[a-z0-9-]{2,40}$/.test(id)) return undefined;

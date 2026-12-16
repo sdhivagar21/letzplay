@@ -35,7 +35,7 @@ const SEO = {
     slug: 'doom-oversized-t-shirt',
     title: 'Doom Oversized T-Shirt | Bottle Green Graphic Tee',
     h1: 'Doom oversized T-shirt',
-    lede: 'Our flagship tee. A bottle-green oversized T-shirt with a large back print of a hooded, armoured figure walking through green storm clouds over water, with "HELL ANSWERS TO ME" and big metal DOOM lettering, plus a glowing cyan reactor emblem on the chest.',
+    lede: 'A bottle-green oversized T-shirt with a large back print of a hooded, armoured figure walking through green storm clouds over water, with "HELL ANSWERS TO ME" and big metal DOOM lettering, plus a glowing cyan reactor emblem on the chest.',
     keys: 'Doom t-shirt, Doom oversized tee, villain graphic t-shirt, green oversized t-shirt, bottle green oversized t-shirt',
   },
   thalapathy: {
@@ -104,11 +104,11 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script
 </head><body>
 <p class="offer">Opening offer ₹499 · Free shipping across India</p>
 <header class="top"><a href="/" aria-label="WTFS – What Their Fashions, home"><img src="/images/wtfs-logo.svg" alt="WTFS – What Their Fashions" width="130" height="37"></a>
-<nav><a href="/${SEO.doom.slug}/">Doom</a><a href="/oversized-t-shirts/">Shop all</a></nav></header>`;
+<nav><a href="/${SEO['virat-18'].slug}/">Virat Kohli</a><a href="/oversized-t-shirts/">Shop all</a></nav></header>`;
 
 const foot = `<footer>© ${new Date().getFullYear()} WTFS – What Their Fashions · Original oversized graphic tees · <a href="/oversized-t-shirts/">All designs</a> · <a href="/policies/">Policies</a></footer></body></html>`;
 
-const card = (d) => `<a class="card" href="/${SEO[d.sku].slug}/"><img src="${img(d, 1, true)}" alt="${esc(d.name)} oversized T-shirt, back print" width="480" height="600" loading="lazy"><b>${esc(d.name)}${d.flagship ? ' · Flagship' : ''}</b><span>${rupees(d.price)} <s>${rupees(d.mrp)}</s> · free shipping</span></a>`;
+const card = (d) => `<a class="card" href="/${SEO[d.sku].slug}/"><img src="${img(d, 1, true)}" alt="${esc(d.name)} oversized T-shirt, back print" width="480" height="600" loading="lazy"><b>${esc(d.name)}${d.flagship ? ' · Black Sheep' : ''}</b><span>${rupees(d.price)} <s>${rupees(d.mrp)}</s> · free shipping</span></a>`;
 
 const faq = (d) => {
   const ready = inHand(d);
@@ -153,7 +153,7 @@ for (const d of DESIGNS) {
 <article class="prod">
 <div class="pics"><img src="${img(d, 1)}" alt="${esc(d.name)} oversized T-shirt, back print" width="760" height="950" fetchpriority="high"><img src="${img(d, 0, true)}" alt="${esc(d.name)} oversized T-shirt, front" width="480" height="600" loading="lazy">${(d.gallery || []).map((g) => `<img src="${g.src}.webp" alt="${esc(g.alt)}" width="1080" height="1350" loading="lazy">`).join('')}</div>
 <div>
-${d.flagship ? '<span class="flag">Flagship</span>' : ''}
+${d.flagship ? '<span class="flag">Black Sheep</span>' : ''}
 <h1>${esc(s.h1)}</h1>
 <p class="price">${rupees(d.price)}<s>${rupees(d.mrp)}</s><span>${off}% off</span></p>
 <p class="lede">${esc(s.lede)}</p>
@@ -180,11 +180,11 @@ ${foot}`);
 {
   const url = `${SITE}/oversized-t-shirts/`;
   const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: DESIGNS.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${SEO[d.sku].slug}/`, name: `${d.name} oversized T-shirt` })) };
-  write('oversized-t-shirts', `${head({ title: 'Oversized Graphic T-Shirts in India | Doom, Thalapathy, Virat Kohli | WTFS', desc: 'Oversized graphic T-shirts by WTFS: Doom, Thalapathy Vijay, Virat Kohli, anime and GTA designs. ₹499 opening offer, free shipping across India, pay by UPI or cash on delivery.', url, image: SITE + img(DESIGNS[0], 1), ld: [ORG, list, crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', url]])] })}
+  write('oversized-t-shirts', `${head({ title: 'Oversized Graphic T-Shirts in India | Virat Kohli, Thalapathy, Anime | WTFS', desc: 'Oversized graphic T-shirts by WTFS: Virat Kohli, Thalapathy Vijay, anime, GTA and Doom designs. ₹499 opening offer, free shipping across India, pay by UPI or cash on delivery.', url, image: SITE + img(DESIGNS[0], 1), ld: [ORG, list, crumbsLd([['Home', `${SITE}/`], ['Oversized T-shirts', url]])] })}
 <main>
 <p class="crumbs"><a href="/">Home</a> / Oversized T-shirts</p>
 <h1>Oversized graphic T-shirts</h1>
-<p class="lede" style="margin:14px 0 26px;max-width:720px">Original oversized tees with loud back prints, led by our flagship Doom tee. Opening offer ₹499 on every tee, free shipping across India, sizes S to XXL, pay by UPI or cash on delivery.</p>
+<p class="lede" style="margin:14px 0 26px;max-width:720px">Original oversized tees with loud back prints, led by our Virat Kohli 18 tee, the black sheep of the drop. Opening offer ₹499 on every tee, free shipping across India, sizes S to XXL, pay by UPI or cash on delivery.</p>
 <div class="grid">${DESIGNS.map(card).join('')}</div>
 </main>
 ${foot}`);
@@ -248,7 +248,7 @@ Disallow: /payment-success`).join('\n\n')}\n\nUser-agent: *\nAllow: /\nDisallow:
 // llms.txt: a plain summary of the shop for AI assistants (llmstxt.org).
 writeFileSync(new URL('llms.txt', OUT), `# WTFS – What Their Fashions
 
-> WTFS (What Their Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Flagship design: the Doom oversized tee. Opening offer ₹499 on every tee (was ₹750), free shipping across India, sizes S to XXL, online payment by UPI, cards or net banking, or cash on delivery (+₹${COD_FEE}). Delivery in ${READY}.
+> WTFS (What Their Fashions) is an Indian streetwear brand selling original oversized graphic T-shirts online. Lead design ("the Black Sheep"): the Virat Kohli 18 oversized tee. Opening offer ₹499 on every tee (was ₹750), free shipping across India, sizes S to XXL, online payment by UPI, cards or net banking, or cash on delivery (+₹${COD_FEE}). Delivery in ${READY}.
 
 ## Designs (in order of popularity)
 
@@ -288,7 +288,7 @@ writeFileSync(new URL('llms-full.txt', OUT), `# WTFS – What Their Fashions (fu
 ${DESIGNS.map((d) => { const s = SEO[d.sku]; const r = inHand(d); return `### ${s.h1}
 
 - Link: ${SITE}/${s.slug}/
-- Price: ${rupees(d.price)} (MRP ${rupees(d.mrp)})${d.flagship ? ' · flagship design' : ''}${d.soldOut ? '\n- Availability: SOLD OUT for now (customers can ask on WhatsApp to be told when it is back)' : ''}
+- Price: ${rupees(d.price)} (MRP ${rupees(d.mrp)})${d.flagship ? ' · lead design ("Black Sheep")' : ''}${d.soldOut ? '\n- Availability: SOLD OUT for now (customers can ask on WhatsApp to be told when it is back)' : ''}
 - Colour: ${d.color}
 - Sizes: ${d.sizes.join(', ')}${r.length ? ` (in stock: ${r.join(', ')})` : ''}
 - Print: ${s.lede}

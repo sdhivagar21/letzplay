@@ -26,11 +26,11 @@ const chapter = (key, slug, line) => ({
 });
 
 export const CHAPTERS = [
-  chapter('doom', 'doom', 'Wear the Doom'),
-  chapter('thalapathy', 'thalapathy', 'Portrait back print'),
   chapter('virat', 'virat', 'The King Tee'),
+  chapter('thalapathy', 'thalapathy', 'Portrait back print'),
   chapter('nothing', 'nothing-happened', 'Ink swordsman print'),
   chapter('gta', 'gta', 'Sunset back print'),
+  chapter('doom', 'doom', 'Wear the Doom'),
 ];
 
 const FADE = 0.7;           // seconds of cross-fade between two videos
